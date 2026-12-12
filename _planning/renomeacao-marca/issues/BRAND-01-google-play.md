@@ -61,8 +61,7 @@ jogos, resultados, classificação, estatísticas e playoffs.
 
 📡 Match Center ao vivo
 - Placar atualizado em tempo real.
-- Play-by-play dos lances.
-- Escalação validada no check-in da mesa.
+- Lance a lance da partida (durante o piloto, essa funcionalidade pode não estar disponível).
 
 📊 Classificação e estatísticas
 - Tabela por grupo, conferência ou geral.
