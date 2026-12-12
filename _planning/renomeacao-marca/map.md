@@ -11,8 +11,8 @@
 | P0 | Decisões de marca, escopo, identificadores, loja, jurídico | concluído (ADR-027) |
 | P1 | Código e textos de marca (app público + árbitro) | concluído |
 | P2 | Assets e geradores | concluído |
-| P3 | Google Play Store: [BRAND-01](issues/BRAND-01-google-play.md) | em execução |
-| P4 | Documentação e materiais | aberto |
+| P3 | Google Play Store: [BRAND-01](issues/BRAND-01-google-play.md) | binários na track interna; ficha manual pendente |
+| P4 | Documentação e materiais | em execução |
 
 ## Decisões (P0)
 

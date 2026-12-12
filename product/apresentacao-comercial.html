@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>America / Flag Play - Apresentação Comercial</title>
+  <style>
+    :root {
+      --navy: #083879;
+      --navy-dark: #052450;
+      --navy-light: #0D47A1;
+      --stadium: #0F172A;
+      --stadium-card: #1E293B;
+      --stadium-border: #334155;
+      --accent: #38BDF8;
+      --success: #00C566;
+      --gold: #F59E0B;
+      --danger: #EF4444;
+      --bg: #F6F8FE;
+      --surface: #FFFFFF;
+      --line: #E3E7EC;
+      --text: #171725;
+      --text-muted: #66707A;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(8, 56, 121, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B1220;
+      color: var(--text);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: rgba(255,255,255,0.12);
+      z-index: 100;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.35s ease;
+    }
+
+    /* Deck container */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px 68px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1280px;
+      height: 100%;
+      max-height: 760px;
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-direction: column;
+      position: relative;
+      animation: fadeSlide 0.3s ease;
+    }
+    .slide.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dark / Hero slides */
+    .slide.dark {
+      background: radial-gradient(circle at 85% 15%, #124894 0%, #083879 38%, #0B1426 100%);
+      color: #FFFFFF;
+    }
+    .slide.dark-alt {
+      background: linear-gradient(135deg, #0F172A 0%, #083879 100%);
+      color: #FFFFFF;
+    }
+
+    /* Slide Header & Footer */
+    .slide-header {
+      padding: 28px 44px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .slide.dark .slide-header,
+    .slide.dark-alt .slide-header {
+      border-bottom-color: rgba(255,255,255,0.12);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      background: rgba(8, 56, 121, 0.09);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .slide.dark .eyebrow,
+    .slide.dark-alt .eyebrow {
+      color: #BAE6FD;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: var(--navy);
+    }
+    .slide.dark .brand-mark,
+    .slide.dark-alt .brand-mark { color: rgba(255,255,255,0.85); }
+
+    .brand-dot {
+      width: 26px; height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      display: grid; place-items: center;
+      color: #fff; font-size: 13px; font-weight: 900;
+    }
+
+    .slide-body {
+      flex: 1;
+      padding: 26px 44px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.2vw, 52px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    h2 {
+      font-size: clamp(24px, 2.7vw, 34px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .lead {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+    .slide.dark .lead,
+    .slide.dark-alt .lead { color: rgba(255,255,255,0.78); }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.white { background: #fff; box-shadow: var(--shadow); }
+    .card.dark-card {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .card.dark-card p, .card.dark-card li { color: rgba(255,255,255,0.78); }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    .icon-box {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .icon-navy { background: rgba(8,56,121,0.1); color: var(--navy); }
+    .icon-green { background: rgba(0,197,102,0.14); color: #059669; }
+    .icon-gold { background: rgba(245,158,11,0.16); color: #B45309; }
+    .icon-red { background: rgba(239,68,68,0.12); color: var(--danger); }
+    .icon-sky { background: rgba(56,189,248,0.18); color: #38BDF8; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-green { background: #E6F9F0; color: #1E8E4E; }
+    .pill-blue { background: #E8F1FD; color: var(--navy); }
+    .pill-gold { background: #FEF3C7; color: #92400E; }
+    .pill-dark { background: rgba(255,255,255,0.14); color: #fff; }
+
+    /* Hero specific */
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      height: 100%;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+    .hero-visual {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mock-live {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--danger); box-shadow: 0 0 10px var(--danger);
+      margin-right: 6px;
+    }
+    .score-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; font-weight: 700; font-size: 15px;
+    }
+    .score-big {
+      font-size: 26px; font-weight: 900; color: #fff;
+      background: rgba(8,56,121,0.75);
+      padding: 4px 14px; border-radius: 10px;
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+
+    /* Timeline 7 steps */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .step-card h4 { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .step-card p { font-size: 11.5px; line-height: 1.4; color: var(--text-muted); }
+
+    /* Comparison table */
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    table.clean-table th, table.clean-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    table.clean-table th {
+      background: var(--bg);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Flow boxes */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .flow-box {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .flow-arrow {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: var(--navy);
+    }
+
+    /* Controls Bar */
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      color: #fff;
+      font-size: 13px;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .ctrl-btn:hover { background: rgba(56, 189, 248, 0.25); }
+    .ctrl-btn.primary { background: var(--navy-light); border-color: var(--accent); }
+    .slide-counter {
+      min-width: 68px;
+      text-align: center;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Index Modal */
+    .index-modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center;
+      z-index: 300;
+      padding: 24px;
+    }
+    .index-modal.open { display: flex; }
+    .index-panel {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 780px; width: 100%;
+      padding: 24px;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .index-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-top: 14px;
+    }
+    .index-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .index-item:hover { border-color: var(--navy); background: var(--bg); }
+    .index-item.current { border-color: var(--navy); background: #E8F1FD; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-layout, .grid-2, .grid-3, .grid-4, .grid-5, .timeline { grid-template-columns: 1fr; }
+      .flow-row { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+      .slide-header, .slide-body { padding-left: 20px; padding-right: 20px; }
+    }
+
+    /* Print / PDF export */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body {
+        background: #fff !important;
+        overflow: visible !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .progress-bar, .controls, .index-modal { display: none !important; }
+      .deck {
+        display: block !important;
+        padding: 0 !important;
+        height: auto !important;
+        width: auto !important;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: none !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide dark active" data-title="Capa — Visão Geral">
+      <div class="slide-header">
+        <span class="eyebrow">Apresentação Comercial · Ecossistema Esportivo</span>
+        <div class="brand-mark">
+          <div class="brand-dot">A</div>
+          <span>AMERICA · FLAG PLAY</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="hero-layout">
+          <div>
+            <span class="pill pill-dark" style="margin-bottom:14px;">Flag Football 5x5 · 8x8 · Futebol Americano</span>
+            <h1>Gestão profissional de campeonatos, operação ao vivo e experiência do torcedor em uma única plataforma.</h1>
+            <p class="lead" style="margin-top:16px;">
+              Da abertura da temporada e filiação dos clubes até o apito final do Bowl — eliminando planilhas, PDFs e retrabalho operacional para federações, ligas, árbitros e atletas.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-box">
+                <div class="stat-num">3 Apps</div>
+                <div class="stat-lbl">Admin Web, Mesa/Arbitragem e App Público</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">100%</div>
+                <div class="stat-lbl">Ciclo completo da temporada ponta a ponta</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">Real-Time</div>
+                <div class="stat-lbl">Placar, classificação e playoffs instantâneos</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:#BAE6FD;letter-spacing:.06em;text-transform:uppercase;">Match Center · Tempo Real</span>
+              <span class="pill pill-green"><span class="live-dot"></span>AO VIVO</span>
+            </div>
+            <div class="mock-live">
+              <div style="font-size:11.5px;color:rgba(255,255,255,0.65);">Final de Conferência · Flag 8x8 · Temporada 2026</div>
+              <div class="score-row">
+                <span>Caipira Storm</span>
+                <span class="score-big">28 × 21</span>
+                <span>Litoral Hawks</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:rgba(255,255,255,0.7);">
+                <span>✓ Check-in validado (32 atletas)</span>
+                <span>2º Tempo · 03:42</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="mock-live">
+                <div style="font-size:11px;color:#BAE6FD;font-weight:700;">CLASSIFICAÇÃO</div>
+                <div style="font-size:13px;font-weight:700;margin-top:4px;">Recálculo automático</div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.65);margin-top:2px;">Critérios NFL, saldo e confronto direto</div>
+              </div>
+              <div class="mock-live">
+                <div style="font-size:11px;color:#FDE68A;font-weight:700;">PLAYOFFS & BOWL</div>
+                <div style="font-size:13px;font-weight:700;margin-top:4px;">Chave fase a fase</div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.65);margin-top:2px;">Byes, wildcards e cruzamento</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: O PROBLEMA -->
+    <section class="slide" data-title="O Problema do Mercado">
+      <div class="slide-header">
+        <span class="eyebrow">01 · Cenário Atual</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Por que gerir campeonatos hoje custa tão caro em tempo e credibilidade?</h2>
+        <p class="lead">Federações e organizadores perdem dezenas de horas por rodada conciliando ferramentas desconectadas, enquanto atletas e torcedores ficam no escuro.</p>
+        <div class="grid-3" style="margin-top:24px;">
+          <div class="card">
+            <div class="icon-box icon-red">📄</div>
+            <h3>Informações fragmentadas</h3>
+            <p>Tabelas em PDF, regulamentos no Drive, resultados em stories do Instagram e avisos perdidos em grupos de WhatsApp.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-red">⏱️</div>
+            <h3>Classificação lenta e manual</h3>
+            <p>Planilhas complexas sujeitas a erro humano em critérios de desempate (confronto direto, saldo, aproveitamento) após cada rodada.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-red">📋</div>
+            <h3>Súmula em papel e risco de elegibilidade</h3>
+            <p>Conferência manual de atletas na beira do campo gera atrasos, erros de numeração e disputas jurídicas pós-jogo.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-gold">🔄</div>
+            <h3>Virada de temporada traumática</h3>
+            <p>Vínculos antigos de clubes e elencos se misturam com a nova temporada, exigindo retrabalho total a cada ano.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-gold">🏆</div>
+            <h3>Playoffs complexos de montar</h3>
+            <p>Conferências, divisões, wildcards e byes exigem montagem manual de chaves e comunicação repetitiva de cruzamentos.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-gold">📉</div>
+            <h3>Baixa entrega para patrocinadores</h3>
+            <p>Sem um aplicativo oficial confiável em tempo real, ligas perdem audiência recorrente e valor comercial de mídia.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: A SOLUÇÃO (ECOSSISTEMA 3 APPS) -->
+    <section class="slide" data-title="A Solução — Ecossistema Integrado">
+      <div class="slide-header">
+        <span class="eyebrow">02 · A Solução</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Um ecossistema único com 3 aplicações conectadas em tempo real</h2>
+        <p class="lead">Cada perfil usa a ferramenta certa para o seu momento — sem planilhas paralelas e com sincronização imediata.</p>
+        <div class="grid-3" style="margin-top:24px;">
+          <div class="card white">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="icon-box icon-navy">💻</div>
+              <span class="pill pill-blue">Flutter Web</span>
+            </div>
+            <h3>Admin Web (Gestão)</h3>
+            <p>Painel administrativo completo para federações, organizadores e gestores de clubes.</p>
+            <ul>
+              <li>Gestão de temporadas, filiações e janelas</li>
+              <li>Cadastro de clubes, atletas, elencos e sedes</li>
+              <li>Wizard de campeonatos, rodadas e jogos</li>
+              <li>Motor de classificação e chave de playoffs</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="icon-box icon-green">📱</div>
+              <span class="pill pill-green">App Mobile · Campo</span>
+            </div>
+            <h3>Referee App (Mesa & Arbitragem)</h3>
+            <p>Operação ágil à beira do campo pelo celular ou tablet, pensada para o ritmo do jogo.</p>
+            <ul>
+              <li>Check-in digital de atletas no pré-jogo</li>
+              <li>Numeração oficial e camisa de partida</li>
+              <li>Placar e eventos ao vivo em segundos</li>
+              <li>Conferência e encerramento da súmula</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="icon-box icon-gold">🏟️</div>
+              <span class="pill pill-gold">App Mobile · Sem Login</span>
+            </div>
+            <h3>Public App (Torcedor & Atleta)</h3>
+            <p>Experiência moderna e aberta ao público — basta abrir o app para acompanhar tudo.</p>
+            <ul>
+              <li>Jogos ao vivo, próximos confrontos e resultados</li>
+              <li>Classificação por conferência, grupo ou geral</li>
+              <li>Chave de playoffs visual até o Bowl</li>
+              <li>Localização do campo (Google Maps) e elencos</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: GOVERNANÇA E PERFIS -->
+    <section class="slide" data-title="Governança e Perfis de Acesso">
+      <div class="slide-header">
+        <span class="eyebrow">03 · Governança & Segurança</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Multi-organização com isolamento de dados e alçadas claras</h2>
+        <p class="lead">A plataforma suporta múltiplas federações, ligas e clubes simultaneamente, garantindo que cada usuário enxergue e opere apenas o que lhe compete.</p>
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Perfil</th>
+              <th>Aplicação</th>
+              <th>Escopo & Responsabilidades</th>
+              <th>Segurança</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Admin da Plataforma</strong></td>
+              <td>Admin Web</td>
+              <td>Aprova cadastros, gerencia organizações, abre/encerra temporadas globais e supervisiona toda a operação.</td>
+              <td><span class="pill pill-blue">Escopo Global</span></td>
+            </tr>
+            <tr>
+              <td><strong>Organizador / Federação</strong></td>
+              <td>Admin Web</td>
+              <td>Abre janelas de filiação, homologa clubes, cria campeonatos, configura regras, rodadas, jogos e gera playoffs.</td>
+              <td><span class="pill pill-blue">Sua Organização</span></td>
+            </tr>
+            <tr>
+              <td><strong>Gestor / Presidente de Clube</strong></td>
+              <td>Admin Web</td>
+              <td>Solicita filiação na temporada, inscreve equipes nas competições, gerencia atletas e monta os elencos (rosters).</td>
+              <td><span class="pill pill-green">Sua Agremiação</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mesa / Delegado / Árbitro</strong></td>
+              <td>Referee App</td>
+              <td>Realiza check-in de atletas, inicia a partida, lança pontuação/eventos em tempo real e encerra o jogo.</td>
+              <td><span class="pill pill-gold">Jogos Designados</span></td>
+            </tr>
+            <tr>
+              <td><strong>Atleta & Torcedor</strong></td>
+              <td>Public App</td>
+              <td>Acompanha calendário, placares ao vivo, tabelas, chaves de playoffs, sedes e estatísticas sem precisar criar conta.</td>
+              <td><span class="pill pill-green">Acesso Público</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: VISÃO PONTA A PONTA (7 ETAPAS) -->
+    <section class="slide" data-title="Jornada Completa — 7 Etapas">
+      <div class="slide-header">
+        <span class="eyebrow">04 · Ciclo Completo de Operação</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Todas as etapas de uma temporada, integradas de ponta a ponta</h2>
+        <p class="lead">Cada fase alimenta automaticamente a seguinte — sem redigitação, sem quebra de histórico e com rastreabilidade completa.</p>
+        <div class="timeline">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Abertura & Filiação</h4>
+            <p>Criação da temporada, abertura de janela de filiação e homologação de clubes.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Clubes & Elencos</h4>
+            <p>Cadastro de atletas, equipes por modalidade (5x5, 8x8) e montagem de rosters.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Campeonatos</h4>
+            <p>Wizard guiado: formato, conferências/grupos, critérios de desempate e playoffs.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h4>Calendário & Sedes</h4>
+            <p>Inscrição de times, definição de campos/locais, rodadas e grade de partidas.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">5</div>
+            <h4>Dia do Jogo (Ao Vivo)</h4>
+            <p>Check-in no Referee App, placar ao vivo, súmula digital e publicação instantânea.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">6</div>
+            <h4>Tabela & Playoffs</h4>
+            <p>Recálculo automático da classificação e geração fase a fase até o Bowl.</p>
+          </div>
+          <div class="step-card" style="border-color: var(--navy); background: #E8F1FD;">
+            <div class="step-num" style="background: var(--success);">7</div>
+            <h4>Encerramento & Virada</h4>
+            <p>Conclusão oficial da temporada, modo leitura histórico e ativação da próxima.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px; flex-direction:row; align-items:center; justify-content:space-between;">
+          <div>
+            <strong style="font-size:14px;color:var(--navy);">Zero retrabalho entre etapas:</strong>
+            <span style="font-size:13.5px;color:var(--text-muted);"> o atleta cadastrado pelo clube já aparece no check-in da mesa; o placar lançado pela mesa já recalcula a tabela e habilita os cruzamentos dos playoffs.</span>
+          </div>
+          <span class="pill pill-blue" style="flex-shrink:0;">Fluxo Contínuo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: ETAPAS 1 E 2 -->
+    <section class="slide" data-title="Etapas 1 e 2 — Filiação e Elencos">
+      <div class="slide-header">
+        <span class="eyebrow">05 · Etapas 1 e 2</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Filiação anual controlada e gestão profissional de elencos</h2>
+        <p class="lead">Fim dos "vínculos fantasmas" de temporadas passadas: clubes renovam a filiação dentro da janela oficial e mantêm seus elencos organizados por modalidade.</p>
+        <div class="grid-2" style="margin-top:22px;">
+          <div class="card white">
+            <div class="icon-box icon-navy">🏛️</div>
+            <h3>Etapa 1 · Filiação por Temporada</h3>
+            <ul>
+              <li><strong>Janelas de Filiação:</strong> a organização define data de início, término e instruções para cada temporada.</li>
+              <li><strong>Fluxo de Homologação:</strong> clubes solicitam filiação online; a federação aprova ou rejeita com justificativa e auditoria.</li>
+              <li><strong>Histórico Preservado:</strong> consulta de agremiações filiadas filtrável por temporada (atual, próxima ou anteriores).</li>
+              <li><strong>Auto-serviço Guiado:</strong> novos organizadores e gestores têm onboarding passo a passo.</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <div class="icon-box icon-green">👥</div>
+            <h3>Etapa 2 · Clubes, Atletas & Rosters</h3>
+            <ul>
+              <li><strong>Identidade Completa:</strong> escudo, cores oficiais, sede/CT e múltiplos times por agremiação (Masculino, Feminino, Misto).</li>
+              <li><strong>Cadastro Único de Pessoas:</strong> atletas e comissão técnica com importação em lote e validação de duplicidade.</li>
+              <li><strong>Camisa Oficial vs. Partida:</strong> numeração fixa no elenco com flexibilidade para ajustes pontuais no dia do jogo.</li>
+              <li><strong>Separação por Modalidade:</strong> elencos segregados para Flag 5x5, Flag 8x8 e Tackle, vinculados à temporada ativa.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: ETAPAS 3 E 4 -->
+    <section class="slide" data-title="Etapas 3 e 4 — Campeonatos e Calendário">
+      <div class="slide-header">
+        <span class="eyebrow">06 · Etapas 3 e 4</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Configuração flexível de campeonatos, conferências e rodadas</h2>
+        <p class="lead">Um wizard guiado com revelação progressiva adapta a tela exatamente ao regulamento do seu torneio — sem sobrecarregar o organizador.</p>
+        <div class="grid-2" style="margin-top:22px;">
+          <div class="card">
+            <div class="icon-box icon-navy">⚙️</div>
+            <h3>Etapa 3 · Hub de Configuração do Campeonato</h3>
+            <ul>
+              <li><strong>Formatos suportados:</strong> Pontos Corridos, Fase de Grupos, Eliminatória Simples e Conferências/Divisões (modelo NFL).</li>
+              <li><strong>Janela de Inscrição de Equipes:</strong> clubes filiados inscrevem suas equipes diretamente no campeonato dentro do prazo.</li>
+              <li><strong>Regras de Classificação:</strong> sistema por Pontos ou Aproveitamento, critérios de desempate ordenáveis e multi-way.</li>
+              <li><strong>Ciclo de Vida Seguro:</strong> Rascunho (editável) → Publicado (operação) → Encerrado (histórico oficial).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="icon-box icon-gold">📅</div>
+            <h3>Etapa 4 · Sedes, Rodadas e Grade de Jogos</h3>
+            <ul>
+              <li><strong>Gestão de Sedes (Venues):</strong> campos e centros de treinamento com endereço completo e link direto para mapas.</li>
+              <li><strong>Rodadas Estruturadas:</strong> fase regular, wildcard, quartas, semifinais e finais organizadas sequencialmente.</li>
+              <li><strong>Criação em Lote:</strong> importação e agendamento rápido de múltiplos jogos por rodada com validação de conflitos.</li>
+              <li><strong>Unicidade por Temporada:</strong> realize a mesma edição do campeonato ano após ano mantendo histórico intacto.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ETAPA 5 — REFEREE APP -->
+    <section class="slide dark-alt" data-title="Etapa 5 — Operação em Campo (Referee App)">
+      <div class="slide-header">
+        <span class="eyebrow">07 · Etapa 5 — Dia do Jogo</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>REFEREE APP</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Operação de campo em menos de 30 segundos — adeus súmula em papel</h2>
+        <p class="lead">Desenhado para a mesa e delegados operarem sob sol, chuva e pressão do relógio, com atualização instantânea para o público.</p>
+        <div class="grid-4" style="margin-top:24px;">
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">1</div>
+            <h3>Check-in Pré-Jogo</h3>
+            <p>Lista oficial de atletas elegíveis do elenco com confirmação de presença e número da camisa na partida.</p>
+          </div>
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">2</div>
+            <h3>Placar & Eventos Ao Vivo</h3>
+            <p>Registro rápido de Touchdown, Conversões (1/2 pts), Safety, Interceptação, Sack e jogadas-chave.</p>
+          </div>
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">3</div>
+            <h3>Status em Tempo Real</h3>
+            <p>Transição clara: Agendado → Aberto → Ao Vivo → Conferência → Finalizado (incluindo W.O. ou adiado).</p>
+          </div>
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">4</div>
+            <h3>Publicação Instantânea</h3>
+            <p>Ao finalizar o jogo, o placar oficial já atualiza o app público e sinaliza a tabela de classificação.</p>
+          </div>
+        </div>
+        <div class="card dark-card" style="margin-top:20px;flex-direction:row;align-items:center;justify-content:space-between;">
+          <div>
+            <strong style="color:#BAE6FD;">Confiabilidade operacional:</strong>
+            <span style="color:rgba(255,255,255,0.82);font-size:13.5px;"> controle estrito de permissão por perfil (Admin, Comissário e Árbitro) e trilha de auditoria completa de cada alteração de placar.</span>
+          </div>
+          <span class="pill pill-green" style="flex-shrink:0;">Súmula Digital</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: ETAPA 6 — MOTOR DE CLASSIFICAÇÃO & PLAYOFFS -->
+    <section class="slide" data-title="Etapa 6 — Classificação e Playoffs">
+      <div class="slide-header">
+        <span class="eyebrow">08 · Etapa 6 — Inteligência Esportiva</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Motor de classificação automático e chave de playoffs 100% configurável</h2>
+        <p class="lead">Do último jogo da fase regular até o campeão geral, o sistema calcula a tabela e materializa cada fase eliminatória sem erros manuais.</p>
+        <div class="flow-row">
+          <div class="flow-box">
+            <span class="pill pill-blue">1. Motor de Classificação</span>
+            <h3 style="margin-top:10px;font-size:15px;">Regras fiéis ao regulamento</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+              Calcula baldes por <strong>Grupo</strong>, <strong>Conferência</strong>, <strong>Divisão</strong> e <strong>Tabela Geral</strong>. Aplica desempates configuráveis (Vitórias, Confronto Direto, Saldo, Pontos Pró, Força de Tabela).
+            </p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box">
+            <span class="pill pill-gold">2. Sugestão de Árvore</span>
+            <h3 style="margin-top:10px;font-size:15px;">Byes, Wildcards e Conferências</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+              Sugere automaticamente a chave por conferência (ex.: 1º avança direto, wildcard, semifinal, final de conferência e <strong>Bowl</strong>) com edição livre de confrontos e vagas.
+            </p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box">
+            <span class="pill pill-green">3. Geração Fase a Fase</span>
+            <h3 style="margin-top:10px;font-size:15px;">Cruzamento automático até a Final</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+              A cada fase concluída, um clique gera a próxima rodada resolvendo automaticamente os vencedores das conferências e exibindo o bracket visual completo.
+            </p>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:18px;">
+          <div class="card">
+            <h3>✓ Suporte a Flag 5x5 e 8x8</h3>
+            <p>Chaves simples ou multi-conferências com cruzamento final entre campeões de conferência.</p>
+          </div>
+          <div class="card">
+            <h3>✓ Regeração segura</h3>
+            <p>Permite ajustar e regerar a fase atual enquanto nenhum jogo dela tiver iniciado, preservando fases anteriores.</p>
+          </div>
+          <div class="card">
+            <h3>✓ Bracket interativo</h3>
+            <p>Visualização clara de classificados diretos (byes), confrontos em andamento, placares e campeão.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ETAPA 7 — PUBLIC APP & VIRADA DE TEMPORADA -->
+    <section class="slide" data-title="Etapa 7 — Torcedor e Virada de Temporada">
+      <div class="slide-header">
+        <span class="eyebrow">09 · Etapa 7 — Experiência & Continuidade</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Engajamento total no Public App e virada de temporada em 1 clique</h2>
+        <p class="lead">Enquanto atletas e torcedores vivem o campeonato na palma da mão, a federação encerra o ciclo atual com segurança e já prepara a próxima temporada.</p>
+        <div class="grid-2" style="margin-top:22px;">
+          <div class="card white">
+            <div class="icon-box icon-gold">📲</div>
+            <h3>Experiência do Torcedor (Public App)</h3>
+            <ul>
+              <li><strong>Zero fricção:</strong> acesso imediato sem exigir cadastro ou login.</li>
+              <li><strong>Match Center completo:</strong> próximos jogos, placar ao vivo, histórico de confrontos e status em tempo real.</li>
+              <li><strong>Classificação e Chaves:</strong> tabelas atualizadas por conferência/grupo e árvore visual de playoffs.</li>
+              <li><strong>Logística facilitada:</strong> endereço do campo com rota integrada para atletas e público chegarem ao local.</li>
+            </ul>
+          </div>
+          <div class="card white" style="border-color: var(--navy);">
+            <div class="icon-box icon-navy">🔄</div>
+            <h3>Encerramento e Abertura de Nova Temporada</h3>
+            <ul>
+              <li><strong>Seletor Global de Temporada:</strong> alterne no cabeçalho entre a temporada atual, a próxima (em preparação) e o arquivo histórico.</li>
+              <li><strong>Validação de Encerramento:</strong> conclui a temporada após a última rodada do último campeonato ativo estar finalizada.</li>
+              <li><strong>Limpeza Atômica:</strong> fecha janelas abertas, inativa elencos anteriores e coloca a temporada encerrada em modo somente leitura.</li>
+              <li><strong>Continuidade Imediata:</strong> ativa automaticamente a próxima temporada (ex.: 2026 → 2027) pronta para novas filiações e torneios.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ARQUITETURA, PERFORMANCE E EVOLUÇÃO -->
+    <section class="slide dark" data-title="Arquitetura, Performance e Roadmap">
+      <div class="slide-header">
+        <span class="eyebrow">10 · Tecnologia & Escalabilidade</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Base tecnológica moderna, pronta para picos de audiência no dia do jogo</h2>
+        <p class="lead">Arquitetura desenhada para estabilidade em finais com milhares de acessos simultâneos e preparada para novas receitas digitais.</p>
+        <div class="grid-3" style="margin-top:22px;">
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">⚡</div>
+            <h3>Leitura em Tempo Real (CQRS)</h3>
+            <p>Backend transacional em Spring Boot + PostgreSQL com espelhamento otimizado para Firestore, absorvendo picos de acessos no app público sem sobrecarregar a operação.</p>
+          </div>
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">🔐</div>
+            <h3>Segurança Enterprise</h3>
+            <p>Autenticação Firebase Auth com Custom Claims de papel e escopo, isolamento multi-tenant, validação de integridade e versionamento de banco via Liquibase.</p>
+          </div>
+          <div class="card dark-card">
+            <div class="icon-box icon-sky">☁️</div>
+            <h3>Cloud & Mídia Otimizada</h3>
+            <p>Escudos, fotos e ativos entregues via CDN/R2 com baixa latência, deploy automatizado e monitoramento contínuo de saúde e métricas.</p>
+          </div>
+        </div>
+        <div class="card dark-card" style="margin-top:18px;">
+          <h3 style="color:#FDE68A;">🚀 Horizontes de Evolução (Receita & Engajamento)</h3>
+          <div class="grid-4" style="margin-top:8px;">
+            <div><strong>Scout & Estatísticas</strong><p>Rankings de QBs, recebedores, defensores, líderes de TD/INT e MVP.</p></div>
+            <div><strong>Perfil do Atleta</strong><p>Histórico de temporadas, títulos, fotos e estatísticas individuais.</p></div>
+            <div><strong>Fantasy & Bolão</strong><p>Engajamento semanal dos torcedores com escalação e ranking de amigos.</p></div>
+            <div><strong>Visão Computacional</strong><p>Extração assistida de jogadas e highlights a partir de vídeo das partidas.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: IMPLANTAÇÃO & PRÓXIMOS PASSOS -->
+    <section class="slide" data-title="Implantação e Próximos Passos">
+      <div class="slide-header">
+        <span class="eyebrow">11 · Implantação & Proposta</span>
+        <div class="brand-mark"><div class="brand-dot">A</div><span>FLAG PLAY</span></div>
+      </div>
+      <div class="slide-body">
+        <h2>Pronto para operar sua próxima temporada em 4 semanas</h2>
+        <p class="lead">Nosso processo de implantação acompanha a diretoria e a equipe de arbitragem do setup inicial até a primeira rodada ao vivo.</p>
+        <div class="grid-4" style="margin-top:22px;">
+          <div class="card white">
+            <span class="pill pill-blue">Semana 1</span>
+            <h3>Setup & Governança</h3>
+            <p>Configuração da organização, criação da temporada, abertura da janela de filiação e acessos dos gestores.</p>
+          </div>
+          <div class="card white">
+            <span class="pill pill-blue">Semana 2</span>
+            <h3>Clubes & Elencos</h3>
+            <p>Homologação das agremiações, importação de atletas/rosters e cadastro oficial das sedes e campos.</p>
+          </div>
+          <div class="card white">
+            <span class="pill pill-gold">Semana 3</span>
+            <h3>Campeonatos & Treino</h3>
+            <p>Configuração dos regulamentos, classificação, playoffs e treinamento prático da mesa no Referee App.</p>
+          </div>
+          <div class="card white" style="border-color: var(--success);">
+            <span class="pill pill-green">Semana 4</span>
+            <h3>Go-Live (1ª Rodada)</h3>
+            <p>Operação assistida da rodada de abertura com placar ao vivo no Public App e suporte dedicado.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:24px; background: linear-gradient(135deg, #083879, #0F172A); color:#fff; border:none; flex-direction:row; align-items:center; justify-content:space-between; padding:24px 28px;">
+          <div>
+            <div style="font-size:20px;font-weight:800;">Vamos profissionalizar a próxima temporada da sua liga?</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.8);margin-top:4px;">Agende uma demonstração ao vivo com o fluxo completo (Admin Web + Referee App + Public App).</div>
+          </div>
+          <div style="text-align:right;font-size:13px;color:#BAE6FD;font-weight:700;">
+            <div>America · Flag Play</div>
+            <div style="color:#fff;font-weight:600;margin-top:4px;">america.app.br</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigation Controls -->
+  <nav class="controls" aria-label="Controles da apresentação">
+    <button class="ctrl-btn" id="btnIndex" title="Ver todos os slides (M)">☰ Slides</button>
+    <button class="ctrl-btn" id="btnPrev" title="Slide anterior (←)">← Anterior</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="ctrl-btn primary" id="btnNext" title="Próximo slide (→)">Próximo →</button>
+    <button class="ctrl-btn" id="btnFullscreen" title="Tela cheia (F)">⛶ Tela cheia</button>
+    <button class="ctrl-btn" id="btnPrint" title="Exportar PDF (Ctrl+P)">⎙ PDF</button>
+  </nav>
+
+  <!-- Slide Index Modal -->
+  <div class="index-modal" id="indexModal" role="dialog" aria-modal="true" aria-label="Índice de slides">
+    <div class="index-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:18px;color:var(--navy);">Índice da Apresentação</h3>
+        <button class="ctrl-btn" id="btnCloseIndex" style="color:var(--text);background:var(--bg);border-color:var(--line);">Fechar ✕</button>
+      </div>
+      <div class="index-grid" id="indexGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const progressFill = document.getElementById('progressFill');
+      const counter = document.getElementById('slideCounter');
+      const indexModal = document.getElementById('indexModal');
+      const indexGrid = document.getElementById('indexGrid');
+      let current = 0;
+
+      function renderIndex() {
+        indexGrid.innerHTML = '';
+        slides.forEach((s, i) => {
+          const item = document.createElement('div');
+          item.className = 'index-item' + (i === current ? ' current' : '');
+          item.innerHTML = `<strong style="color:var(--navy);min-width:24px;">${String(i + 1).padStart(2, '0')}</strong><span style="font-size:13.5px;font-weight:600;">${s.dataset.title || 'Slide ' + (i + 1)}</span>`;
+          item.addEventListener('click', () => { goTo(i); closeIndex(); });
+          indexGrid.appendChild(item);
+        });
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+        if (history.replaceState) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+      }
+
+      function openIndex() { renderIndex(); indexModal.classList.add('open'); }
+      function closeIndex() { indexModal.classList.remove('open'); }
+
+      document.getElementById('btnPrev').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goTo(current + 1));
+      document.getElementById('btnIndex').addEventListener('click', openIndex);
+      document.getElementById('btnCloseIndex').addEventListener('click', closeIndex);
+      indexModal.addEventListener('click', (e) => { if (e.target === indexModal) closeIndex(); });
+
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (indexModal.classList.contains('open')) {
+          if (e.key === 'Escape') closeIndex();
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+        else if (e.key === 'Home') { goTo(0); }
+        else if (e.key === 'End') { goTo(slides.length - 1); }
+        else if (e.key.toLowerCase() === 'f') { document.getElementById('btnFullscreen').click(); }
+        else if (e.key.toLowerCase() === 'm') { openIndex(); }
+      });
+
+      // Touch swipe support
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 50) goTo(diff < 0 ? current + 1 : current - 1);
+      }, { passive: true });
+
+      const hashMatch = location.hash.match(/^#slide-(\d+)$/);
+      goTo(hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0);
+    })();
+  </script>
+</body>
+</html>

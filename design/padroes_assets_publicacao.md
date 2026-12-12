@@ -42,7 +42,7 @@ Exigido obrigatoriamente para publicação da ficha na Play Console:
    - **Dimensão**: Exatamente `1024 x 500 px`.
    - **Formato**: PNG ou JPEG (24 bits, sem transparência).
    - **Tamanho Máximo**: 15 MB.
-   - **Composição**: Gradiente esportivo `#041833` a `#083879`, linhas diagonais sutis de campo, motivo da bola à esquerda e tipografia oficial "FLAG PLATFORM", badge do app e subtítulo à direita. Elementos mantidos na zona segura central para não sofrer cortes em telas de diferentes proporções.
+   - **Composição**: Gradiente esportivo `#041833` a `#083879`, linhas diagonais sutis de campo, motivo da bola à esquerda e tipografia oficial "FLAG PLAY BRASIL", badge do app e subtítulo à direita. Elementos mantidos na zona segura central para não sofrer cortes em telas de diferentes proporções.
 
 3. **Assets Internos do Pacote Android (Launcher & Splash)**:
    - **Adaptive Icon (Android 8+)**: Foreground de `1024 x 1024 px` em fundo transparente, contido na zona segura central de ~66%, com background XML `#083879`.

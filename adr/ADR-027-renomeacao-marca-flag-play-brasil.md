@@ -1,6 +1,6 @@
 # ADR-027: Renomeação de Marca "Flag Football Brasil" → "Flag Play Brasil"
 
-- **Status:** Proposto (decisões do P0 tomadas; aguardando aprovação final do cronograma)
+- **Status:** Aceito (P0–P2 concluídos; P3 em execução na loja)
 - **Data:** 2026-12-12
 - **Relacionado a:** [ADR-026](ADR-026-separacao-plataformas-web-bff-design-system.md), [ADR-025](ADR-025-season-lifecycle-and-rollover.md)
 
