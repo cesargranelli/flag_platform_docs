@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flag Platform · Jornadas Interativas</title>
+<!--
+  Quadro interativo de jornadas, papéis e etapas da Flag Platform.
+  Fontes: flag_platform_docs/architecture (roles-and-permissions.md, logical-flows.md,
+  overview.md, fluxo_filiacao_e_inscricao_agremiacoes.md, guia-passo-a-passo-competicoes-e-partidas.md),
+  ADR-025, ADR-026, _planning/separacao-plataformas/map.md e flag_platform_fantasy/docs/UI_UX_FLOW.md.
+-->
+<style>
+  :root {
+    --bg: #070D18;
+    --surface: #0D1728;
+    --line: #1E3350;
+    --line-strong: #2C4A72;
+    --text: #EAF2FF;
+    --muted: #93A7C4;
+    --dim: #5F7595;
+    --accent: #38BDF8;
+    --gold: #F59E0B;
+    --role-color: #38BDF8;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 6%, rgba(8, 56, 121, 0.45), transparent 42%),
+      radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.12), transparent 45%);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  button, input { font: inherit; }
+  button { color: inherit; }
+
+  /* ---------- Topbar ---------- */
+  .topbar {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    padding: 12px 22px;
+    background: rgba(7, 13, 24, 0.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    z-index: 50;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-text { min-width: 0; }
+
+  .brand-badge {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 11px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 14px; color: #fff;
+    background: linear-gradient(135deg, #083879 0%, #1D4ED8 58%, var(--accent) 100%);
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.25);
+  }
+
+  .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .brand p { font-size: 11.5px; color: var(--muted); margin-top: 1px; overflow-wrap: anywhere; }
+
+  .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+
+  .view-tabs {
+    display: flex; gap: 4px; padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.9);
+  }
+
+  .view-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 7px 11px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .18s;
+    white-space: nowrap;
+  }
+  .view-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .view-tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, #083879 0%, #1E40AF 100%);
+    box-shadow: 0 3px 10px rgba(8, 56, 121, 0.5);
+  }
+
+  .search-box { min-width: 0; }
+  .search-box input {
+    width: 240px; max-width: 100%;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.95);
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--dim); }
+
+  /* ---------- Role bar ---------- */
+  .role-bar-wrap {
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(35, 53, 84, 0.7);
+    background: rgba(9, 16, 29, 0.78);
+  }
+
+  .role-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    padding: 9px 22px;
+  }
+
+  .role-bar-label {
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--dim); font-weight: 700; margin-right: 3px; white-space: nowrap;
+  }
+
+  .role-pill {
+    --rc: #38BDF8;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(15, 27, 46, 0.8);
+    color: var(--muted);
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .18s;
+    max-width: 100%; white-space: nowrap;
+  }
+  .role-pill .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--rc); flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 18%, transparent);
+  }
+  .role-pill .count {
+    font-size: 9.5px; color: var(--dim);
+    background: rgba(148, 163, 184, 0.1);
+    border-radius: 999px; padding: 1px 6px;
+  }
+  .role-pill:hover { color: var(--text); border-color: var(--line-strong); }
+  .role-pill.active {
+    color: #fff;
+    border-color: var(--rc);
+    background: color-mix(in srgb, var(--rc) 16%, #0D1728);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 35%, transparent), 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+  .role-pill.active .count { color: #fff; background: color-mix(in srgb, var(--rc) 30%, transparent); }
+
+  /* ---------- Shell ---------- */
+  .app { flex: 1 1 auto; min-height: 0; display: flex; }
+
+  /* ---------- Rail ---------- */
+  .rail {
+    width: 296px; flex-shrink: 0; min-height: 0;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--line);
+    background: rgba(9, 16, 29, 0.55);
+  }
+
+  .rail-head {
+    display: flex; justify-content: space-between;
+    padding: 12px 16px 7px;
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--dim); font-weight: 700;
+  }
+
+  .rail-scroll {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 0 9px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+    scrollbar-width: thin; scrollbar-color: #243a5c transparent;
+  }
+
+  .rail-group {
+    display: flex; align-items: center; gap: 6px;
+    padding: 13px 8px 4px;
+    font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700;
+  }
+  .rail-group .rg-count { margin-left: auto; color: var(--dim); }
+
+  .rail-item {
+    display: flex; flex-direction: column; gap: 3px;
+    width: 100%; text-align: left;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .16s;
+  }
+  .rail-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+  .rail-item.active {
+    background: rgba(56, 189, 248, 0.09);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: var(--text);
+  }
+  .rail-item.dim { opacity: .42; }
+  .rail-item.dim:hover { opacity: .9; }
+
+  .ri-top { display: flex; align-items: center; gap: 6px; }
+  .ri-code { font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: var(--accent); }
+  .ri-dots { margin-left: auto; display: flex; gap: 3px; }
+  .rdot { width: 6px; height: 6px; border-radius: 50%; }
+  .ri-title { font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .ri-meta { font-size: 9.5px; color: var(--dim); }
+
+  .rail-foot {
+    flex-shrink: 0;
+    padding: 9px 16px;
+    border-top: 1px solid rgba(35, 53, 84, 0.6);
+    font-size: 10px; color: var(--dim); line-height: 1.5;
+  }
+
+  .rail-empty { padding: 18px 10px; font-size: 12px; color: var(--dim); }
+
+  /* ---------- Stage ---------- */
+  .stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+  .stage-top {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(35, 53, 84, 0.6);
+    background: rgba(10, 18, 32, 0.6);
+    min-width: 0;
+  }
+
+  .crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+  .crumb-area { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .crumb-code {
+    font-family: var(--mono); font-size: 10px; color: var(--accent);
+    background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 5px; padding: 2px 6px;
+  }
+  .crumb-title { font-size: 14px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .crumb-extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .stage-nav { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+  .stage-nav button {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(17, 28, 49, 0.7);
+    color: var(--muted);
+    font-size: 16px; cursor: pointer; transition: all .16s;
+  }
+  .stage-nav button:hover { color: #fff; border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+
+  .status-pill {
+    font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .status-vigente { color: #34D399; background: rgba(0, 197, 102, 0.13); border: 1px solid rgba(0, 197, 102, 0.34); }
+  .status-evolucao { color: #FBBF24; background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.34); }
+  .status-previsto { color: #E879F9; background: rgba(232, 121, 249, 0.12); border: 1px solid rgba(232, 121, 249, 0.32); }
+
+  .role-chip {
+    --rc: #94A3B8;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 9.5px; font-weight: 600; color: #CBD5E1;
+    background: color-mix(in srgb, var(--rc) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rc) 24%, transparent);
+    border-radius: 999px; padding: 1px 6px;
+    max-width: 100%; white-space: nowrap;
+  }
+  .role-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rc); flex-shrink: 0; }
+
+  /* ---------- Board ---------- */
+  .board {
+    position: relative; flex: 1; min-height: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background-image: radial-gradient(circle at 20% 10%, rgba(8, 56, 121, 0.25), transparent 45%);
+  }
+  .board.is-panning { cursor: grabbing; }
+  .board::before {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1.1px, transparent 1.3px);
+    background-size: var(--dot-size, 24px) var(--dot-size, 24px);
+    background-position: var(--dot-x, 0px) var(--dot-y, 0px);
+  }
+
+  .world { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .world.is-animating { transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+
+  .wires { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+
+  .wire { fill: none; stroke: #26456E; stroke-width: 2; opacity: .9; transition: stroke .25s, opacity .25s; }
+  .wire.is-done { stroke: color-mix(in srgb, var(--role-color) 60%, #26456E); opacity: 1; }
+  .wire.is-active { stroke: var(--role-color); stroke-dasharray: 8 7; animation: dashmove .9s linear infinite; opacity: 1; }
+  @keyframes dashmove { to { stroke-dashoffset: -15; } }
+
+  /* ---------- Node cards ---------- */
+  .node {
+    position: absolute;
+    width: 320px;
+    padding: 12px 14px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(17, 30, 52, 0.97) 0%, rgba(11, 20, 35, 0.99) 100%);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    transform-origin: 50% 0;
+    cursor: grab;
+    transition: transform .2s ease, border-color .2s, box-shadow .2s, opacity .25s, filter .25s;
+  }
+  .node:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45);
+    z-index: 10;
+  }
+  .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .node.is-grabbing { cursor: grabbing; z-index: 30; }
+  .node.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.32), 0 18px 40px rgba(0, 0, 0, 0.45); }
+  .node.is-match { outline: 2px dashed rgba(245, 158, 11, 0.75); outline-offset: 4px; }
+
+  .node.is-role {
+    border-color: color-mix(in srgb, var(--role-color) 65%, var(--line));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--role-color) 22%, transparent), 0 16px 34px rgba(0, 0, 0, 0.4);
+  }
+  .node.is-off { opacity: .38; filter: saturate(.5); }
+  .node.is-off:hover { opacity: .9; filter: none; }
+
+  .node.is-future { opacity: .3; filter: saturate(.35); }
+  .node.is-past { opacity: .62; }
+  .node.is-current {
+    z-index: 20;
+    border-color: var(--role-color);
+    transform: scale(1.03);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--role-color) 28%, transparent),
+      0 0 44px color-mix(in srgb, var(--role-color) 26%, transparent),
+      0 20px 44px rgba(0, 0, 0, 0.5);
+    opacity: 1;
+    filter: none;
+  }
+  .node.is-current::after {
+    content: '';
+    position: absolute; inset: -7px;
+    border-radius: 18px;
+    border: 2px solid color-mix(in srgb, var(--role-color) 55%, transparent);
+    animation: ring 1.7s ease-out infinite;
+    pointer-events: none;
+  }
+  @keyframes ring {
+    0% { opacity: .9; transform: scale(.99); }
+    70% { opacity: 0; transform: scale(1.035); }
+    100% { opacity: 0; }
+  }
+
+  .node-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+  .node-idx {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 800; line-height: 1;
+    color: var(--area-color, var(--accent));
+    background: color-mix(in srgb, var(--area-color, var(--accent)) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--area-color, var(--accent)) 30%, transparent);
+    padding: 3px 6px; border-radius: 6px;
+  }
+  .node-actors { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+
+  .actor-badge {
+    --ac: #94A3B8;
+    font-size: 8.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    color: var(--ac);
+    background: color-mix(in srgb, var(--ac) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ac) 30%, transparent);
+    border-radius: 999px; padding: 2px 6px;
+    white-space: nowrap;
+  }
+  .actor-system { --ac: #64748B; }
+  .actor-all { --ac: #38BDF8; }
+  .actor-more { font-size: 8.5px; color: var(--dim); align-self: center; }
+
+  .branch-tag {
+    margin-left: auto;
+    font-size: 8.5px; font-weight: 700;
+    color: #FBBF24;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 999px; padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .node-title { font-size: 13.5px; line-height: 1.3; font-weight: 700; margin-bottom: 5px; overflow-wrap: anywhere; }
+  .node-detail {
+    font-size: 11.5px; line-height: 1.45; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+
+  .node-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .ntag {
+    font-size: 9.5px; color: #B8C7DE;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 2px 6px; border-radius: 5px;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ntag.api {
+    font-family: var(--mono); color: #7DD3FC;
+    background: rgba(56, 189, 248, 0.07);
+    border-color: rgba(56, 189, 248, 0.2);
+  }
+
+  .node-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 9px; padding-top: 7px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.14);
+    font-size: 9.5px; color: var(--dim);
+  }
+  .node-open { color: var(--accent); font-weight: 700; }
+
+  /* ---------- Board overlays ---------- */
+  .role-badge {
+    position: absolute; top: 12px; left: 14px; z-index: 12;
+    display: flex; align-items: center; gap: 8px;
+    max-width: calc(100% - 28px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--role-color) 42%, var(--line));
+    background: rgba(8, 14, 26, 0.86);
+    backdrop-filter: blur(10px);
+    font-size: 11px; color: var(--text);
+    pointer-events: none;
+    overflow: hidden; white-space: nowrap;
+  }
+  .rb-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--role-color); flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-color) 18%, transparent);
+  }
+  .role-badge .rb-scope { font-family: var(--mono); font-size: 9px; color: var(--role-color); }
+  .role-badge .rb-sep { width: 1px; height: 12px; background: var(--line-strong); flex-shrink: 0; }
+  .role-badge .rb-note { color: var(--muted); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+
+  .play-caption {
+    position: absolute; left: 50%; bottom: 16px;
+    transform: translate(-50%, 16px);
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100% - 32px);
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--role-color) 40%, var(--line));
+    background: rgba(8, 15, 27, 0.92);
+    backdrop-filter: blur(12px);
+    font-size: 11.5px; color: var(--muted);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 14;
+    white-space: nowrap; overflow: hidden;
+  }
+  .play-caption.visible { opacity: 1; transform: translate(-50%, 0); }
+  .pc-step {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--role-color);
+    background: color-mix(in srgb, var(--role-color) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--role-color) 30%, transparent);
+    border-radius: 6px; padding: 2px 7px;
+  }
+  .play-caption strong { color: var(--text); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .play-caption .pc-hint { color: var(--dim); font-size: 10px; }
+
+  /* ---------- Inspector ---------- */
+  .inspector {
+    position: absolute; top: 10px; right: 10px; bottom: 10px;
+    width: min(368px, calc(100% - 20px));
+    z-index: 30;
+    display: flex; flex-direction: column;
+    border-radius: 15px;
+    border: 1px solid color-mix(in srgb, var(--role-color) 34%, var(--line));
+    background: rgba(9, 17, 30, 0.97);
+    backdrop-filter: blur(14px);
+    box-shadow: -18px 0 50px rgba(0, 0, 0, 0.55);
+    transform: translateX(calc(100% + 24px));
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+    overflow: hidden;
+  }
+  .inspector.open { transform: translateX(0); }
+
+  .insp-head {
+    position: relative;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(17, 30, 56, 0.9), rgba(9, 17, 30, 0.9));
+  }
+  .insp-kicker {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--role-color); margin-bottom: 6px;
+  }
+  .insp-head h3 { font-size: 16px; line-height: 1.25; padding-right: 30px; overflow-wrap: anywhere; }
+  .insp-actors { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .insp-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    font-size: 13px; cursor: pointer;
+  }
+  .insp-close:hover { color: #fff; border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+
+  .insp-body {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    padding: 14px 18px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    scrollbar-width: thin; scrollbar-color: #243a5c transparent;
+  }
+  .insp-section h4 {
+    font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px; font-weight: 700;
+  }
+  .insp-section p { font-size: 12.5px; line-height: 1.55; color: #CBD5E1; overflow-wrap: anywhere; }
+  .insp-section p + p { margin-top: 6px; }
+  .insp-outcome {
+    color: var(--muted) !important;
+    font-size: 11.5px !important;
+    border-left: 2px solid color-mix(in srgb, var(--role-color) 45%, var(--line));
+    padding-left: 9px;
+  }
+
+  .insp-meta { display: flex; flex-direction: column; gap: 6px; }
+  .insp-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 11.5px; }
+  .ir-key { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); font-weight: 700; padding-top: 2px; }
+  .ir-val {
+    color: #CBD5E1; font-family: var(--mono); font-size: 11px;
+    background: rgba(148, 163, 184, 0.07);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 6px; padding: 2px 7px;
+    overflow-wrap: anywhere;
+  }
+
+  .insp-apps { display: flex; flex-wrap: wrap; gap: 5px; }
+  .app-chip {
+    font-size: 9.5px; font-weight: 600; color: #B8C7DE;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 5px; padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .insp-foot {
+    flex-shrink: 0;
+    display: flex; gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(8, 14, 26, 0.8);
+  }
+  .insp-foot button {
+    flex: 1 1 0; min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(17, 28, 49, 0.8);
+    color: var(--text);
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .16s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .insp-foot button:hover:not(:disabled) { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+  .insp-foot button:disabled { opacity: .35; cursor: default; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(9, 16, 29, 0.9);
+  }
+
+  .tool-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(17, 28, 49, 0.7);
+    color: var(--muted);
+    font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all .16s;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { color: #fff; border-color: var(--line-strong); background: rgba(56, 189, 248, 0.08); }
+  .tool-btn.play {
+    color: #fff;
+    border-color: color-mix(in srgb, var(--role-color) 50%, var(--line));
+    background: color-mix(in srgb, var(--role-color) 14%, #0D1728);
+  }
+  .tool-btn.play:hover { background: color-mix(in srgb, var(--role-color) 24%, #0D1728); }
+  .tool-btn.play.is-playing { border-color: var(--role-color); }
+
+  .zoom-label { min-width: 42px; text-align: center; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .tool-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+  .tool-hint {
+    margin-left: auto;
+    font-size: 10px; color: var(--dim);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ---------- Matrix ---------- */
+  .matrix-view { display: none; padding: 20px 26px 50px; overflow: auto; }
+  body[data-view="matrix"] .matrix-view { display: block; flex: 1 1 auto; min-height: 0; }
+  body[data-view="matrix"] .app { display: none; }
+
+  .matrix-head { max-width: 1100px; margin-bottom: 14px; }
+  .matrix-head h2 { font-size: 17px; margin-bottom: 6px; }
+  .matrix-head p { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .matrix-head code {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 4px; padding: 1px 5px;
+  }
+  .matrix-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .matrix-sources { margin-top: 16px; font-size: 10.5px; line-height: 1.6; color: var(--dim); }
+  .matrix-sources code { font-family: var(--mono); color: var(--muted); }
+
+  .matrix-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(13, 23, 40, 0.7);
+  }
+  table.matrix { border-collapse: collapse; width: 100%; min-width: 880px; font-size: 12px; }
+  table.matrix th, table.matrix td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(35, 53, 84, 0.65);
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.matrix th.matrix-cap, table.matrix td.matrix-cap {
+    text-align: left; white-space: normal;
+    min-width: 280px; max-width: 460px;
+    color: #CBD5E1; font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  table.matrix thead th {
+    position: sticky; top: 0;
+    background: #0C1626; z-index: 2;
+    font-size: 10.5px; letter-spacing: .03em;
+    color: var(--muted); font-weight: 700;
+  }
+  .mh-role { display: inline-flex; align-items: center; gap: 5px; }
+  .mh-role .dot { width: 7px; height: 7px; border-radius: 50%; }
+  table.matrix tr.matrix-group td {
+    text-align: left;
+    background: rgba(56, 189, 248, 0.05);
+    color: var(--accent);
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700;
+    padding: 8px 10px;
+  }
+  table.matrix td.m-full { color: #34D399; font-size: 14px; }
+  table.matrix td.m-partial { color: #FBBF24; font-size: 14px; }
+  table.matrix td.m-read { color: #93A7C4; font-size: 13px; }
+  table.matrix td.m-none { color: #40506B; font-size: 13px; }
+  table.matrix th.col-active { color: #fff; background: color-mix(in srgb, var(--role-color) 18%, #0C1626); box-shadow: inset 0 -2px 0 var(--role-color); }
+  table.matrix td.col-active { background: color-mix(in srgb, var(--role-color) 7%, transparent); }
+
+  /* ---------- Fluxo: grafo, decisões e estados ---------- */
+  .node.is-decision { border-color: rgba(245, 158, 11, 0.45); }
+  .node.is-decision .node-idx {
+    color: #FBBF24;
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+  .branch-tag.is-decision {
+    color: #FBBF24;
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.38);
+  }
+  .node.is-terminal { border-style: dashed; }
+  .node.is-terminal.tone-ok { border-color: rgba(52, 211, 153, 0.55); }
+  .node.is-terminal.tone-bad { border-color: rgba(244, 114, 182, 0.55); }
+  .node.is-terminal.tone-warn { border-color: rgba(251, 191, 36, 0.55); }
+  .terminal-tag {
+    font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .end-node {
+    width: 220px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(13, 23, 40, 0.95);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    transition: opacity .25s, filter .25s;
+  }
+  .end-node .end-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ec, #34D399); flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ec, #34D399) 16%, transparent);
+  }
+  .end-node.tone-ok { --ec: #34D399; border-color: rgba(52, 211, 153, 0.4); }
+  .end-node.tone-bad { --ec: #F472B6; border-color: rgba(244, 114, 182, 0.4); }
+  .end-node.tone-warn { --ec: #FBBF24; border-color: rgba(251, 191, 36, 0.4); }
+  .end-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .end-text strong { font-size: 10.5px; color: var(--text); overflow-wrap: anywhere; }
+  .end-text span { font-size: 9px; color: var(--muted); overflow-wrap: anywhere; }
+
+  .edge { color: #2A4A73; transition: color .25s, opacity .25s; }
+  .edge path { fill: none; stroke: currentColor; stroke-width: 2; }
+  .edge polygon { fill: currentColor; }
+  .edge.edge-loop path { stroke-dasharray: 6 6; opacity: .8; }
+  .edge.is-done { color: color-mix(in srgb, var(--role-color) 62%, #2A4A73); }
+  .edge.is-active { color: var(--role-color); }
+  .edge.is-active path { stroke-dasharray: 8 7; animation: dashmove .9s linear infinite; }
+  .edge.is-dim { opacity: .25; }
+
+  .edge-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 9px; font-weight: 700; letter-spacing: .02em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(9, 17, 30, 0.96);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .edge-label.tone-ok { color: #34D399; border-color: rgba(52, 211, 153, 0.34); }
+  .edge-label.tone-bad { color: #F472B6; border-color: rgba(244, 114, 182, 0.34); }
+  .edge-label.tone-warn { color: #FBBF24; border-color: rgba(251, 191, 36, 0.34); }
+
+  .play-caption { white-space: normal; }
+  .pc-choices { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pc-choice {
+    pointer-events: auto;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid color-mix(in srgb, var(--role-color) 45%, var(--line));
+    background: color-mix(in srgb, var(--role-color) 12%, #0D1728);
+    color: var(--text);
+    font-size: 10.5px; font-weight: 700;
+    cursor: pointer;
+    transition: background .16s;
+  }
+  .pc-choice:hover { background: color-mix(in srgb, var(--role-color) 24%, #0D1728); }
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .rail { width: 252px; }
+    .search-box input { width: 200px; }
+  }
+
+  @media (max-width: 980px) {
+    .app { flex-direction: column; }
+    .rail {
+      width: 100%; max-height: 164px;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .rail-head { padding: 8px 14px 4px; }
+    .rail-scroll {
+      flex-direction: row;
+      overflow-x: auto; overflow-y: hidden;
+      padding: 6px 8px 9px;
+    }
+    .rail-group { display: none; }
+    .rail-item { min-width: 186px; max-width: 186px; }
+    .rail-foot { display: none; }
+    .tool-hint { display: none; }
+  }
+
+  @media (max-width: 700px) {
+    .topbar { padding: 10px 14px; }
+    .role-bar {
+      padding: 8px 14px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .role-bar::-webkit-scrollbar { display: none; }
+    .role-pill { flex-shrink: 0; }
+    .topbar-controls { width: 100%; }
+    .search-box { flex: 1 1 100%; }
+    .search-box input { width: 100%; }
+    .view-tabs { width: 100%; }
+    .view-tab { flex: 1 1 0; }
+    .stage-top { padding: 8px 12px; }
+    .crumb-title { font-size: 12.5px; }
+    .toolbar { padding: 7px 10px; gap: 5px; }
+    .zoom-label { min-width: 34px; }
+    .inspector {
+      top: auto; right: 8px; left: 8px; bottom: 8px;
+      width: auto; max-height: 58%;
+      transform: translateY(calc(100% + 20px));
+    }
+    .inspector.open { transform: translateY(0); }
+    .role-badge .rb-note { display: none; }
+    .play-caption .pc-hint { display: none; }
+    .matrix-view { padding: 14px; }
+  }
+</style>
+</head>
+<body data-view="board">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">FP</div>
+    <div class="brand-text">
+      <h1>Flag Platform · Jornadas</h1>
+      <p>Quadro interativo de papéis, fluxos e etapas</p>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Visões">
+      <button class="view-tab active" data-view="board" role="tab" aria-selected="true">🧭 Quadro</button>
+      <button class="view-tab" data-view="matrix" role="tab" aria-selected="false">🧩 Matriz de papéis</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Buscar jornada, etapa, API…" aria-label="Buscar" />
+    </div>
+  </div>
+</header>
+
+<div class="role-bar-wrap">
+  <div class="role-bar" id="role-bar"></div>
+</div>
+
+<div class="app" id="app">
+  <aside class="rail" aria-label="Jornadas">
+    <div class="rail-head"><span>Jornadas</span><span id="rail-count">0</span></div>
+    <div class="rail-scroll" id="journey-list"></div>
+    <div class="rail-foot" id="rail-foot"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div class="crumb">
+        <span class="crumb-area" id="crumb-area"></span>
+        <span class="crumb-code" id="crumb-code"></span>
+        <h2 class="crumb-title" id="crumb-title"></h2>
+        <span class="crumb-extra" id="crumb-status"></span>
+      </div>
+      <div class="stage-nav">
+        <button id="prev-journey" title="Jornada anterior" aria-label="Jornada anterior">‹</button>
+        <button id="next-journey" title="Próxima jornada" aria-label="Próxima jornada">›</button>
+      </div>
+    </div>
+
+    <div class="board" id="board" aria-label="Quadro da jornada">
+      <div class="world" id="world">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+      </div>
+      <div class="role-badge" id="role-badge"></div>
+      <div class="play-caption" id="play-caption"></div>
+      <aside class="inspector" id="inspector" aria-hidden="true" aria-label="Detalhe da etapa"></aside>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn" data-act="zoom-out" title="Diminuir zoom">−</button>
+      <span class="zoom-label" id="zoom-label">100%</span>
+      <button class="tool-btn" data-act="zoom-in" title="Aumentar zoom">+</button>
+      <button class="tool-btn" data-act="fit" title="Ajustar à tela">Ajustar</button>
+      <span class="tool-sep"></span>
+      <button class="tool-btn play" data-act="play" id="play-btn">▶ Seguir fluxo</button>
+      <button class="tool-btn" data-act="reset" title="Reorganizar os nós">Reorganizar</button>
+      <span class="tool-hint">Arraste o fundo para mover · arraste um nó para reposicionar · clique para detalhar · ← → no fluxo</span>
+    </div>
+  </main>
+</div>
+
+<section class="matrix-view" id="matrix-view">
+  <div class="matrix-head">
+    <h2>Matriz de papéis × capacidades</h2>
+    <p>Consolidação do modelo de escopos do ADR-026 (<code>PLATFORM</code>, <code>ORGANIZATION</code>, <code>INSTITUTION</code>, <code>PENDING_LINK</code>) com o enum de papéis do backend (<code>ADMIN</code>, <code>ORGANIZER</code>, <code>COMMISSIONER</code>, <code>REFEREE</code>, <code>MANAGER</code>, <code>FAN</code>). Selecione um papel na barra superior para destacar a coluna correspondente.</p>
+    <div class="matrix-legend">
+      <span>✅ Acesso total</span>
+      <span>⚠️ Acesso parcial / conforme vínculo</span>
+      <span>👁️ Somente leitura</span>
+      <span>❌ Bloqueado</span>
+    </div>
+    <p class="matrix-sources">Fontes: <code>roles-and-permissions.md</code> · <code>logical-flows.md</code> · <code>overview.md</code> · <code>fluxo_filiacao_e_inscricao_agremiacoes.md</code> · <code>guia-passo-a-passo-competicoes-e-partidas.md</code> · <code>ADR-025</code> · <code>ADR-026</code> · <code>_planning/separacao-plataformas/map.md</code> · <code>flag_platform_fantasy/docs/UI_UX_FLOW.md</code></p>
+  </div>
+  <div class="matrix-scroll"><table class="matrix" id="matrix-table"></table></div>
+</section>
+
+<script>
+const ROLES = {
+      admin: {
+        label: 'Dono da Plataforma',
+        short: 'Admin',
+        scope: 'PLATFORM · ADMIN',
+        color: '#F59E0B',
+        desc: 'Administra a plataforma inteira: aprova cadastros, governa organizações, usuários e o ciclo de temporadas. Acessa todas as superfícies respeitando a função de cada produto.',
+        access: ['Console Web', 'Portal Web', 'Referee App', 'Public App']
+      },
+      organizer: {
+        label: 'Organizador',
+        short: 'Organizador',
+        scope: 'ORGANIZATION · ORGANIZER',
+        color: '#A78BFA',
+        desc: 'Gestor de federação, liga ou associação: opera janelas e homologações de filiação, competições, categorias, sedes, rodadas, jogos e playoffs.',
+        access: ['Portal Web', 'Referee App (operação)', 'Public App']
+      },
+      manager: {
+        label: 'Gestor de Agremiação',
+        short: 'Agremiação',
+        scope: 'INSTITUTION · MANAGER',
+        color: '#00C566',
+        desc: 'Presidente ou gestor de clube/universidade: mantém a agremiação, equipes, atletas e elencos, solicita filiações, inscreve equipes e acompanha partidas.',
+        access: ['Portal Web', 'Referee App (check-in)', 'Public App']
+      },
+      referee: {
+        label: 'Árbitro',
+        short: 'Árbitro',
+        scope: 'REFEREE',
+        color: '#38BDF8',
+        desc: 'Árbitro de campo: faz o check-in presencial dos atletas, opera cronômetro, registra lances e pontuação ao vivo e encerra o tempo regulamentar.',
+        access: ['Referee App', 'Public App']
+      },
+      commissioner: {
+        label: 'Comissário / Delegado',
+        short: 'Comissário',
+        scope: 'COMMISSIONER',
+        color: '#FB923C',
+        desc: 'Delegado oficial da partida: valida a mesa, audita e corrige a súmula, homologa o placar final e encerra o jogo de forma imutável.',
+        access: ['Referee App', 'Public App']
+      },
+      fan: {
+        label: 'Torcedor / Atleta',
+        short: 'Torcedor',
+        scope: 'FAN',
+        color: '#F472B6',
+        desc: 'Público, atleta ou torcedor: acompanha calendário, Match Center ao vivo, classificação, chaveamento e estatísticas. No futuro, joga o Fantasy.',
+        access: ['Public App', 'Fantasy (previsto)']
+      },
+      pending: {
+        label: 'Onboarding',
+        short: 'Onboarding',
+        scope: 'PENDING_LINK',
+        color: '#94A3B8',
+        desc: 'Usuário autenticado sem vínculo aprovado: passa pelo onboarding para se vincular a uma agremiação ou organização. Enquanto pendente, tem leitura global e escrita bloqueada.',
+        access: ['Portal Web (onboarding)', 'Public App (leitura)']
+      }
+    };
+
+    const ALL_ROLES = ['admin', 'organizer', 'manager', 'referee', 'commissioner', 'fan', 'pending'];
+
+    const AREAS = {
+      auth:     { label: 'Transversal & Acesso',     icon: '🔐', color: '#38BDF8', desc: 'Identidade, sessão, onboarding e aprovação.' },
+      console:  { label: 'Console · Governança',     icon: '🛡️', color: '#F59E0B', desc: 'Superfície exclusiva do Dono da Plataforma.' },
+      portal:   { label: 'Portal · Gestão Esportiva', icon: '🏟️', color: '#A78BFA', desc: 'Organizadores e agremiações operando a temporada.' },
+      field:    { label: 'Campo · Operação',          icon: '🚩', color: '#00C566', desc: 'Mesa, árbitros e comissários na partida.' },
+      public:   { label: 'Público · Torcedor',        icon: '📱', color: '#F472B6', desc: 'Experiência aberta no app público.' },
+      fantasy:  { label: 'Fantasy · Previsto',        icon: '🎮', color: '#E879F9', desc: 'Jogo de fantasia sobre o flag real.' }
+    };
+
+    const APPS = {
+      console:  { label: 'Console Web',    icon: '🛡️' },
+      portal:   { label: 'Portal Web',     icon: '🏟️' },
+      referee:  { label: 'Referee App',    icon: '🚩' },
+      public:   { label: 'Public App',     icon: '📱' },
+      fantasy:  { label: 'Fantasy',        icon: '🎮' },
+      bff:      { label: 'BFFs Gateway',   icon: '🔀' },
+      backend:  { label: 'Backend Core',   icon: '⚙️' },
+      firebase: { label: 'Firebase',       icon: '🔥' }
+    };
+
+    const STATUS = {
+      vigente:  { label: 'Vigente',       cls: 'status-vigente' },
+      evolucao: { label: 'Em evolução',   cls: 'status-evolucao' },
+      previsto: { label: 'Previsto',      cls: 'status-previsto' }
+    };
+
+    // ============================================================
+    // JORNADAS
+    // ============================================================
+    const JOURNEYS = [
+      // ---------------- TRANSVERSAL ----------------
+      {
+        id: 'AUTH-01', area: 'auth', status: 'vigente',
+        title: 'Cadastro e primeiro acesso',
+        summary: 'Criação de conta, provisionamento no backend e liberação após aprovação.',
+        roles: ALL_ROLES, apps: ['firebase', 'backend', 'console'],
+        outcome: 'O usuário aprovado entra no produto correto com escopo e permissões resolvidos.',
+        steps: [
+          { actors: ['all'], title: 'Cria a conta', detail: 'E-mail/senha, Google ou Apple no cliente Flutter com o Design System Kickster.', surface: 'Cliente Flutter', api: 'Firebase Auth · createUserWithEmailAndPassword()' },
+          { actors: ['system'], title: 'Emite o ID Token (JWT)', detail: 'O Firebase Auth devolve UserCredential e o ID Token com as claims do usuário.', surface: 'Firebase Auth (IdP)', api: 'ID Token + refresh token' },
+          { actors: ['system'], title: 'Valida o token em memória', detail: 'JwtAuthenticationFilter valida o token com as chaves públicas do Google, sem estado.', surface: 'Flag Backend · /api/v1', api: 'GET /auth/me' },
+          { actors: ['system'], title: 'Provisiona o usuário', detail: 'Cria ou recupera o registro em platform.users. Cadastro público nasce PENDING.', surface: 'Backend · módulo auth', api: 'platform.users' },
+          { actors: ['admin'], title: 'Aprova ou rejeita o cadastro', detail: 'Contas criadas por ADMIN já nascem ACTIVE; o login exige ACTIVE.', surface: 'Console Web · Aprovações', api: 'POST /admin/approvals/{id}/approve' },
+          { actors: ['system'], title: 'Redireciona para a home do escopo', detail: 'O cliente lê { user, permissions } e escolhe o dashboard correspondente.', surface: 'Cliente Flutter', api: 'HTTP 200 → /home' }
+        ]
+      },
+      {
+        id: 'AUTH-02', area: 'auth', status: 'vigente',
+        title: 'Login e roteamento por escopo',
+        summary: 'Autenticação Firebase, validação do escopo no BFF e direcionamento para o produto certo.',
+        roles: ALL_ROLES, apps: ['firebase', 'bff', 'backend'],
+        outcome: 'Cada usuário cai na superfície correta: governança, operação, campo ou público.',
+        steps: [
+          { actors: ['all'], title: 'Autentica no cliente', detail: 'Login no Firebase Auth do app ou web correspondente à sua jornada.', surface: 'Firebase Auth' },
+          { actors: ['system'], title: 'BFF valida o escopo', detail: 'Console exige PLATFORM. Portal aceita ORGANIZATION, INSTITUTION, PENDING_LINK e PLATFORM/ADMIN.', surface: 'Console BFF / Portal BFF', api: 'Authorization: Bearer <ID Token>' },
+          { actors: ['system'], title: 'Backend resolve claims e permissões', detail: 'Custom Claims (role, org_id, institution_id) viram autoridades do Spring Security.', surface: 'Flag Backend · AccessScope', api: 'GET /auth/me' },
+          { actors: ['system'], title: 'Guard direciona a home', detail: 'console → governança; portal → operação; pending → onboarding; apps mobile → jornada específica.', surface: 'Cliente Flutter' },
+          { actors: ['all'], title: 'Troca de contexto', detail: 'Seletor global de temporada e escopo atual no cabeçalho. Temporada CLOSED entra em somente leitura.', surface: 'Console Web · Portal Web' }
+        ]
+      },
+      {
+        id: 'AUTH-03', area: 'auth', status: 'vigente',
+        title: 'Recuperação de senha',
+        summary: 'Fluxo de “esqueci minha senha” delegado ao Firebase Auth.',
+        roles: ALL_ROLES, apps: ['firebase'],
+        outcome: 'O usuário recupera o acesso sem expor se o e-mail existe na base.',
+        steps: [
+          { actors: ['all'], title: 'Solicita a redefinição', detail: 'Ação na tela de login informando o e-mail.', surface: 'Tela de login', api: 'sendPasswordResetEmail(email)' },
+          { actors: ['system'], title: 'Firebase envia o e-mail oficial', detail: 'Link seguro de redefinição. A interface mantém anti-enumeração e não revela se o e-mail existe.', surface: 'Firebase Auth' },
+          { actors: ['all'], title: 'Redefine a senha', detail: 'O usuário define a nova senha na página segura do Firebase.', surface: 'Firebase Auth' },
+          { actors: ['all'], title: 'Volta ao login', detail: 'O cliente confirma a instrução de sucesso e retoma a jornada.' }
+        ]
+      },
+      {
+        id: 'AUTH-04', area: 'auth', status: 'vigente',
+        title: 'Onboarding guiado PENDING_LINK',
+        summary: 'Usuário autenticado sem vínculo escolhe a entidade e solicita associação.',
+        roles: ['pending', 'manager', 'organizer'], apps: ['portal', 'backend'],
+        outcome: 'Após a aprovação do vínculo, as claims são atualizadas e o usuário ganha acesso operacional.',
+        steps: [
+          { actors: ['system'], title: 'Detecta vínculo pendente', detail: 'Usuário autenticado com escopo PENDING_LINK entra em modo onboarding no Portal.', surface: 'Portal Web · guard de rota' },
+          { actors: ['pending'], title: 'Escolhe o caminho', detail: 'Represento uma agremiação (clube/universidade) ou represento uma organização (federação/liga).', surface: 'Portal Web · Onboarding', branch: 'Decisão' },
+          { actors: ['pending'], title: 'Solicita o vínculo', detail: 'Busca a entidade existente e envia a solicitação com dados de contato e evidências.', surface: 'Portal Web · Onboarding' },
+          { actors: ['system'], title: 'Mantém leitura global e escrita bloqueada', detail: 'Enquanto PENDING_LINK, o usuário navega em modo somente leitura.', surface: 'Flag Backend · AccessScope' },
+          { actors: ['admin', 'organizer'], title: 'Aprova o vínculo', detail: 'O aprovador revisa a solicitação e associa o usuário à entidade correta.', surface: 'Console Web · Aprovações / Portal Web · Filiações' },
+          { actors: ['system'], title: 'Atualiza as claims', detail: 'Novo login carrega role, org_id e institution_id. Onboarding concluído.', surface: 'Backend · módulo auth' }
+        ]
+      },
+
+      // ---------------- CONSOLE ----------------
+      {
+        id: 'CON-01', area: 'console', status: 'vigente',
+        title: 'Dashboard da plataforma',
+        summary: 'Home de governança com KPIs, atalhos e leitura do estado global.',
+        roles: ['admin'], apps: ['console', 'bff', 'backend'],
+        outcome: 'O Dono da Plataforma enxerga a saúde da plataforma e navega para qualquer módulo de governança.',
+        steps: [
+          { actors: ['admin'], title: 'Abre o Console Web', detail: 'Acesso em console.america.app.br.', surface: 'Console Web' },
+          { actors: ['system'], title: 'Console BFF valida PLATFORM', detail: 'JWT/claim PLATFORM e whitelist de rotas administrativas.', surface: 'flag_console_bff', api: 'GET /auth/me' },
+          { actors: ['admin'], title: 'Lê os KPIs', detail: 'Organizações, aprovações pendentes, usuários e temporadas ativas.', surface: 'Console Web · Dashboard' },
+          { actors: ['admin'], title: 'Escolhe um atalho', detail: 'Navega direto para Aprovações, Usuários, Organizações ou Temporadas.', surface: 'Console Web · Dashboard' }
+        ]
+      },
+      {
+        id: 'CON-02', area: 'console', status: 'vigente',
+        title: 'Governança global de organizações',
+        summary: 'CRUD, ativação e desativação de federações, ligas e confederações.',
+        roles: ['admin'], apps: ['console', 'backend'],
+        outcome: 'A plataforma mantém o catálogo institucional limpo e coerente com filiações e competições.',
+        steps: [
+          { actors: ['admin'], title: 'Lista organizações', detail: 'Busca, filtros e cards com status ativo/inativo.', surface: 'Console Web · Organizações', api: 'GET /api/v1/organizations' },
+          { actors: ['admin'], title: 'Abre o detalhe', detail: 'Dados cadastrais, filiações, instituições e competições vinculadas.', surface: 'Console Web · Organização' },
+          { actors: ['admin'], title: 'Cria ou edita', detail: 'Tipo FEDERATION, LEAGUE ou CONFEDERATION, identidade visual e contatos.', surface: 'Console Web · Formulário', api: 'POST/PUT /api/v1/organizations' },
+          { actors: ['admin'], title: 'Desativa ou reativa', detail: 'Estado lógico com impacto em janelas, filiações e inscrições.', surface: 'Console Web · Organização', api: 'DELETE /reactivate' },
+          { actors: ['system'], title: 'Registra auditoria e propaga', detail: 'O Portal e os apps passam a refletir o novo estado.', surface: 'Backend · módulo organization' }
+        ]
+      },
+      {
+        id: 'CON-03', area: 'console', status: 'vigente',
+        title: 'Gestão de usuários e perfis',
+        summary: 'Consulta de claims, ajuste de papel/escopo e ciclo de vida da conta.',
+        roles: ['admin'], apps: ['console', 'backend'],
+        outcome: 'O Admin controla quem entra em qual superfície, sem depender de manipulação manual no Firebase.',
+        steps: [
+          { actors: ['admin'], title: 'Abre Usuários', detail: 'Busca e filtros por nome, e-mail, papel e status.', surface: 'Console Web · Usuários', api: 'GET /api/v1/users' },
+          { actors: ['admin'], title: 'Inspeciona o detalhe', detail: 'Claims atuais: role, org_id, institution_id; histórico e status.', surface: 'Console Web · Usuário' },
+          { actors: ['admin'], title: 'Altera papel ou escopo', detail: 'Promove, rebaixa ou vincula a uma organização/agremiação.', surface: 'Console Web · Usuário', api: 'PATCH /api/v1/users/{id}' },
+          { actors: ['system'], title: 'Atualiza claims', detail: 'O novo token passa a carregar o novo papel. A sessão antiga pode precisar de reautenticação.', surface: 'Firebase Auth + Backend' },
+          { actors: ['admin'], title: 'Aprova ou rejeita pendentes', detail: 'Fila de aprovação com motivo obrigatório em caso de rejeição.', surface: 'Console Web · Aprovações', api: 'POST /admin/approvals/{id}/reject' }
+        ]
+      },
+      {
+        id: 'CON-04', area: 'console', status: 'vigente',
+        title: 'Ciclo de vida de temporadas',
+        summary: 'Criação, ativação, encerramento com pré-condições e virada para a próxima temporada.',
+        roles: ['admin'], apps: ['console', 'backend'],
+        outcome: 'A virada de temporada é segura, auditável e atômica, sem resíduos da temporada anterior.',
+        steps: [
+          { actors: ['admin'], title: 'Abre Temporadas e seleciona o contexto', detail: 'Lista ACTIVE, UPCOMING e CLOSED com datas e métricas (campeonatos encerrados/total, partidas pendentes, canClose e motivo do bloqueio); o seletor global define a temporada usada nas demais telas.', surface: 'Console Web · Temporadas / seletor global', api: 'GET /api/v1/seasons · GET /api/v1/seasons/current' },
+          { actors: ['admin'], title: 'Cria a próxima temporada (UPCOMING)', detail: 'Código único (ex.: 2027), nome, datas e status inicial UPCOMING para preparação; ACTIVE só sem outra ativa e CLOSED é recusado.', surface: 'Console Web · Temporadas → Nova', api: 'POST /api/v1/seasons', branch: 'Preparação' },
+          { actors: ['system', 'admin'], title: 'Revisa a prontidão de encerramento', detail: 'A temporada precisa estar ACTIVE. Pendências (competições DRAFT/PUBLISHED ou partidas SCHEDULED, OPEN, IN_PROGRESS, CONFERENCE, POSTPONED) são exibidas como aviso com canClose e o motivo do bloqueio, mas não impedem o encerramento: o fechamento as conclui.', surface: 'Backend · módulo season / Console Web · Temporadas', branch: 'Pré-condições' },
+          { actors: ['admin'], title: 'Encerra a temporada ativa', detail: 'POST close: conclui o que estiver aberto (jogos pendentes → CANCELLED; competições PUBLISHED → FINISHED; DRAFT → DISABLED), fecha janelas de filiação e inscrição OPEN, inativa elencos ACTIVE e grava CLOSED com closed_at/closed_by. Recusa temporada que não esteja ACTIVE.', surface: 'Console Web · Temporadas', api: 'POST /api/v1/seasons/{id}/close' },
+          { actors: ['admin'], title: 'Ativa a próxima temporada', detail: 'No mesmo encerramento, activateNextSeason promove a primeira UPCOMING (ou nextSeasonCode) para ACTIVE; se não existir, cria o código seguinte (datas 01/01-31/12 se numérico). Também pode ser ativada depois pelo menu, desde que não haja outra ACTIVE (CLOSED não reativa); sem ativação, o app público entra em modo entre temporadas.', surface: 'Console Web · Temporadas', api: 'activateNextSeason=true · POST /api/v1/seasons/{id}/activate' },
+          { actors: ['system'], title: 'Limpa o espelho Firestore', detail: 'Somente após o commit no banco relacional (fonte da verdade), remove em lotes os documentos games/{id} dos jogos da temporada encerrada; falhas são apenas registradas, sem afetar o encerramento.', surface: 'Backend · realtime (ADR-018)' },
+          { actors: ['all'], title: 'Navega a temporada encerrada', detail: 'CLOSED é somente leitura: mutações dependentes da temporada retornam 409 Conflict (SeasonClosedException) e o app oculta ações de criação/edição.', surface: 'Console Web · Portal Web', api: '409 Conflict · SeasonClosedException' }
+        ]
+      },
+      {
+        id: 'CON-05', area: 'console', status: 'vigente',
+        title: 'Fila de aprovações',
+        summary: 'Triagem de cadastros e vínculos pendentes com decisão registrada.',
+        roles: ['admin'], apps: ['console', 'backend'],
+        outcome: 'Nenhum acesso indevido entra na plataforma; cada decisão fica auditável.',
+        steps: [
+          { actors: ['admin'], title: 'Abre Aprovações', detail: 'Fila ordenada por data com cartões de solicitação.', surface: 'Console Web · Aprovações', api: 'GET /api/v1/admin/approvals' },
+          { actors: ['system'], title: 'Exibe as evidências', detail: 'E-mail, papel solicitado, entidade de vínculo e dados de contato.', surface: 'Console Web · Aprovações' },
+          { actors: ['admin'], title: 'Decide', detail: 'Aprovar ativa a conta/vínculo; rejeitar exige justificativa.', surface: 'Console Web · Aprovações', branch: 'Aprovar / Rejeitar' },
+          { actors: ['system'], title: 'Atualiza status e claims', detail: 'PENDING → ACTIVE ou REJECTED, com registro de auditoria e novo token no próximo login.', surface: 'Backend · módulo user' }
+        ]
+      },
+
+      // ---------------- PORTAL ----------------
+      {
+        id: 'POR-01', area: 'portal', status: 'vigente',
+        title: 'Minha Organização & filiações',
+        summary: 'Cockpit da organização: janela de filiação, triagem de pedidos e agremiações filiadas.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'bff', 'backend'],
+        outcome: 'O organizador mantém o quadro de filiados da temporada em um único painel.',
+        steps: [
+          { actors: ['organizer'], title: 'Abre Minha Organização', detail: 'Acesso em portal.america.app.br.', surface: 'Portal Web · Organização' },
+          { actors: ['organizer'], title: 'Seleciona a temporada', detail: 'Seletor global no cabeçalho; temporada CLOSED fica em modo somente leitura.', surface: 'Portal Web · Seletor global' },
+          { actors: ['organizer'], title: 'Acompanha o cockpit', detail: 'Status da janela (OPEN/CLOSED), prazo de término e pendências.', surface: 'OrganizationDetailScreen' },
+          { actors: ['organizer'], title: 'Faz a triagem rápida', detail: 'Aprovar ou recusar solicitações pendentes com modal de justificativa.', surface: 'OrganizationDetailScreen' },
+          { actors: ['organizer'], title: 'Consulta os filiados', detail: 'Tela dedicada com métricas, busca, filtros e menu de ações.', surface: 'OrganizationAffiliatesScreen' }
+        ]
+      },
+      {
+        id: 'POR-02', area: 'portal', status: 'vigente',
+        title: 'Abrir e encerrar janela de filiação',
+        summary: 'A organização define o período em que agremiações podem pedir filiação.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'Somente agremiações dentro da janela e do prazo conseguem solicitar filiação.',
+        steps: [
+          { actors: ['organizer'], title: 'Abre a janela', detail: 'Define temporada, título, início, fim, instruções, taxas e documentos.', surface: 'Portal Web · Minha Organização', api: 'POST /organizations/{id}/affiliation-windows' },
+          { actors: ['organizer'], title: 'Publica o período', detail: 'A janela passa a status OPEN e fica visível às agremiações.', surface: 'Portal Web · Minha Organização' },
+          { actors: ['system'], title: 'Expõe às agremiações', detail: 'A lista de organizações com inscrições abertas alimenta o pedido de filiação.', surface: 'Backend · affiliations', api: 'GET /affiliation-windows/open' },
+          { actors: ['organizer'], title: 'Encerra a janela', detail: 'Fechamento manual ou automático no fim do prazo; novos pedidos são bloqueados.', surface: 'Portal Web · Minha Organização', api: 'POST /affiliation-windows/{season}/close' }
+        ]
+      },
+      {
+        id: 'POR-03', area: 'portal', status: 'vigente',
+        title: 'Solicitar filiação da agremiação',
+        summary: 'Clube escolhe uma organização com janela aberta e envia o pedido da temporada.',
+        roles: ['manager', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'O pedido fica registrado como PENDING e é acompanhado até a decisão.',
+        steps: [
+          { actors: ['manager'], title: 'Abre a agremiação', detail: 'Perfil da instituição no Portal.', surface: 'InstitutionDetailScreen' },
+          { actors: ['manager'], title: 'Clica em Solicitar Filiação', detail: 'Lista apenas organizações com janela OPEN e preenche a temporada automaticamente.', surface: 'Portal Web · Agremiação', api: 'GET /affiliation-windows/open' },
+          { actors: ['manager'], title: 'Envia o pedido', detail: 'Confirma organização e temporada; o pedido único evita duplicidade.', surface: 'Portal Web · Agremiação', api: 'POST /institutions/{id}/affiliations' },
+          { actors: ['system'], title: 'Exibe o status', detail: 'Badge Pendente de Aprovação, com histórico de aprovadas e recusadas.', surface: 'Portal Web · Agremiação', branch: 'PENDING' },
+          { actors: ['manager'], title: 'Consulta o histórico', detail: 'Se recusado, o motivo aparece em tooltip ou diálogo.', surface: 'Portal Web · Agremiação', api: 'GET /institutions/{id}/affiliations' }
+        ]
+      },
+      {
+        id: 'POR-04', area: 'portal', status: 'vigente',
+        title: 'Homologar filiação',
+        summary: 'Organização analisa documentos e aprova ou recusa pedidos recebidos.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'Agremiação aprovada entra no rol oficial e pode inscrever equipes nas competições.',
+        steps: [
+          { actors: ['organizer'], title: 'Recebe os pedidos', detail: 'Fila de solicitações da organização com filtros por temporada e status.', surface: 'Portal Web · Filiações', api: 'GET /organizations/{id}/affiliations' },
+          { actors: ['organizer'], title: 'Analisa a documentação', detail: 'Confere dados cadastrais, estatuto, anuidade e pendências.' },
+          { actors: ['organizer'], title: 'Aprova', detail: 'Status vai para APPROVED e a agremiação fica habilitada na temporada.', surface: 'Portal Web · Filiações', api: 'POST /organizations/{id}/affiliations/{affId}/approve', branch: 'Aprovado' },
+          { actors: ['organizer'], title: 'Recusa com justificativa', detail: 'Status REJECTED com motivo obrigatório, exibido ao clube.', surface: 'Portal Web · Filiações', api: 'POST /organizations/{id}/affiliations/{affId}/reject', branch: 'Recusado' }
+        ]
+      },
+      {
+        id: 'POR-05', area: 'portal', status: 'vigente',
+        title: 'Agremiação e equipes',
+        summary: 'Manutenção do perfil institucional e criação das equipes esportivas.',
+        roles: ['manager', 'organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'A agremiação tem identidade consistente e equipes prontas para inscrever elencos.',
+        steps: [
+          { actors: ['manager'], title: 'Abre a agremiação', detail: 'Dados cadastrais, identidade visual e histórico.', surface: 'Portal Web · Agremiação' },
+          { actors: ['manager'], title: 'Edita o perfil', detail: 'Nome, tipo (clube/universidade), cidade/UF, cores e contatos.', surface: 'Portal Web · Formulário', api: 'PUT /api/v1/institutions/{id}' },
+          { actors: ['manager'], title: 'Cria a equipe', detail: 'Team vinculada à instituição, base para elencos e inscrições.', surface: 'Portal Web · Equipes', api: 'POST /api/v1/teams' },
+          { actors: ['organizer'], title: 'Apoia pela visão da organização', detail: 'Leitura e suporte das agremiações filiadas.', surface: 'Portal Web · Organização' },
+          { actors: ['system'], title: 'Propaga o vínculo', detail: 'Equipes, elencos e inscrições passam a referenciar a instituição.', surface: 'Backend · módulo institution' }
+        ]
+      },
+      {
+        id: 'POR-06', area: 'portal', status: 'vigente',
+        title: 'Atletas e elencos por temporada',
+        summary: 'Pessoa única por CPF, papéis esportivos e elencos vinculados a competição.',
+        roles: ['manager', 'organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'O elenco homologado alimenta escalação, check-in e estatísticas da partida.',
+        steps: [
+          { actors: ['manager'], title: 'Cadastra a pessoa', detail: 'Person unificada por CPF: atleta, treinador, staff, árbitro ou delegado.', surface: 'Portal Web · Atletas', api: 'POST /api/v1/persons' },
+          { actors: ['manager'], title: 'Define papéis esportivos', detail: 'ATHLETE, COACH, TECHNICAL_STAFF, REFEREE, DELEGATE ou COMMISSIONER.', surface: 'Portal Web · Atleta' },
+          { actors: ['manager'], title: 'Cria o elenco', detail: 'Roster da equipe por temporada e competição.', surface: 'Portal Web · Elencos', api: 'POST /api/v1/rosters' },
+          { actors: ['manager'], title: 'Inscreve atletas', detail: 'Vincula Person ao team_roster com número e status.', surface: 'Portal Web · Elenco', api: 'POST /rosters/{id}/athletes' },
+          { actors: ['system'], title: 'Atualiza o fim de temporada', detail: 'Elencos ACTIVE viram INACTIVE no encerramento da temporada.', surface: 'Backend · season rollover' }
+        ]
+      },
+      {
+        id: 'POR-07', area: 'portal', status: 'evolucao',
+        title: 'Configurar competição (hub guiado)',
+        summary: 'Wizard não-bloqueante: competição, forma de disputa, agrupamento, regras e playoffs.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'A competição nasce com formato, grupos, critérios e playoffs coerentes, salvos uma vez ao final.',
+        steps: [
+          { actors: ['organizer'], title: 'Cria a competição', detail: 'Nome, temporada, modalidade, gênero e faixa etária.', surface: 'Portal Web · Competições', api: 'POST /api/v1/competitions' },
+          { actors: ['organizer'], title: 'Abre o hub de configuração', detail: 'Etapas de navegação por área: competição, forma de disputa, agrupamento, classificação e playoffs.', surface: 'Portal Web · Competition Hub', branch: 'Wizard' },
+          { actors: ['organizer'], title: 'Define a forma de disputa', detail: 'Pontos corridos, mata-mata ou grupos + eliminatória. Progressive disclosure esconde o que não se aplica.', surface: 'Portal Web · Hub' },
+          { actors: ['organizer'], title: 'Configura agrupamento', detail: 'Grupos, conferências ou divisões apenas quando o formato exigir.', surface: 'Portal Web · Hub' },
+          { actors: ['organizer'], title: 'Define regras de classificação', detail: 'Pontuação e critérios de desempate (SOS, SOV, H2H).', surface: 'Portal Web · Hub' },
+          { actors: ['organizer'], title: 'Configura playoffs', detail: 'Fases eliminatórias, classificados e chaveamento com KicksterCalendar.', surface: 'Portal Web · Hub' },
+          { actors: ['organizer'], title: 'Define inscrição e limite', detail: 'Janela de inscrição, limite de equipes e status DRAFT/REGISTRATION_OPEN.', surface: 'Portal Web · Hub' },
+          { actors: ['organizer'], title: 'Salva uma única vez', detail: 'As etapas são de navegação, nunca exigem rascunho intermediário.', surface: 'Portal Web · Hub', api: 'POST/PUT /api/v1/competitions' }
+        ]
+      },
+      {
+        id: 'POR-08', area: 'portal', status: 'evolucao',
+        title: 'Inscrição e homologação de equipes',
+        summary: 'Clube inscreve equipe + elenco; organizador homologa e distribui em grupos.',
+        roles: ['manager', 'organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'Somente equipes homologadas entram no tabelamento e no motor de classificação.',
+        steps: [
+          { actors: ['manager'], title: 'Inscreve a equipe', detail: 'Seleciona competição, equipe e elenco elegível.', surface: 'Portal Web · Inscrições', api: 'POST /competitions/{id}/teams' },
+          { actors: ['organizer'], title: 'Abre a central de inscrições', detail: 'Lista com status Pendente, Homologado e Rejeitado.', surface: 'Portal Web · Competição' },
+          { actors: ['organizer'], title: 'Homologa ou rejeita', detail: 'Rejeição exige justificativa; aprovação habilita a equipe.', surface: 'Portal Web · Competição', branch: 'Decisão' },
+          { actors: ['organizer'], title: 'Atribui grupos ou conferências', detail: 'Distribuição conforme o formato configurado.', surface: 'Portal Web · Competição' },
+          { actors: ['system'], title: 'Habilita o tabelamento', detail: 'A equipe passa a compor rodadas, jogos e classificação.', surface: 'Backend · competition_team' }
+        ]
+      },
+      {
+        id: 'POR-09', area: 'portal', status: 'vigente',
+        title: 'Sedes e geração de rodadas',
+        summary: 'Cadastro de praças esportivas e montagem das rodadas do formato.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'Cada rodada tem data, local e confrontos prontos para agendamento.',
+        steps: [
+          { actors: ['organizer'], title: 'Gerencia as sedes', detail: 'Nome, endereço, referência e dados para o mapa.', surface: 'Portal Web · Sedes', api: 'CRUD /api/v1/venues' },
+          { actors: ['organizer'], title: 'Gera as rodadas', detail: 'Pontos corridos ou chaveamento, conforme a configuração da competição.', surface: 'Portal Web · Rodadas', api: 'POST /api/v1/rounds' },
+          { actors: ['organizer'], title: 'Define datas e horários', detail: 'Calendário Kickster por rodada e categoria.', surface: 'Portal Web · Rodadas' },
+          { actors: ['organizer'], title: 'Associa a sede', detail: 'Local é obrigatório no agendamento da partida.', surface: 'Portal Web · Rodadas' },
+          { actors: ['system'], title: 'Publica a agenda', detail: 'Rodadas ficam disponíveis para o os jogos e o app público.', surface: 'Backend · rounds' }
+        ]
+      },
+      {
+        id: 'POR-10', area: 'portal', status: 'vigente',
+        title: 'Jogos e designações',
+        summary: 'Confrontos, horários, sedes e delegado responsável por partida.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'A partida chega agendada ao Referee App e ao calendário público.',
+        steps: [
+          { actors: ['organizer'], title: 'Cria o confronto', detail: 'Mandante × visitante dentro da rodada.', surface: 'Portal Web · Jogos', api: 'POST /api/v1/games' },
+          { actors: ['organizer'], title: 'Define data, hora e sede', detail: 'Associação obrigatória de venue e horário de início.', surface: 'Portal Web · Jogo' },
+          { actors: ['organizer'], title: 'Designa o delegado', detail: 'Responsável pela mesa e conferência final.', surface: 'Portal Web · Jogo', api: 'delegate_id' },
+          { actors: ['organizer'], title: 'Publica o jogo', detail: 'Status inicial SCHEDULED; visible ao público.' },
+          { actors: ['system'], title: 'Distribui os apps', detail: 'Referee App recebe a agenda designada; Public App recebe calendário.', surface: 'Backend → apps' },
+          { actors: ['organizer'], title: 'Remarca se necessário', detail: 'Altera data/local com registro histórico.', surface: 'Portal Web · Jogo', branch: 'Exceção' }
+        ]
+      },
+      {
+        id: 'POR-11', area: 'portal', status: 'vigente',
+        title: 'Classificação e playoffs',
+        summary: 'Projeções de standings, critérios de desempate e chaveamento eliminatório.',
+        roles: ['organizer', 'admin'], apps: ['portal', 'backend'],
+        outcome: 'A classificação oficial e a chave de playoffs refletem as súmulas homologadas.',
+        steps: [
+          { actors: ['system'], title: 'Calcula os standings', detail: 'Atualizados a cada partida homologada, com pontos, vitórias, saldo e aproveitamento.', surface: 'Backend · projeção standings' },
+          { actors: ['organizer'], title: 'Revisa a classificação', detail: 'Confere critérios de desempate: H2H, SOS, SOV.', surface: 'Portal Web · Classificação', api: 'GET /competitions/{id}/standings' },
+          { actors: ['organizer'], title: 'Gera os playoffs', detail: 'Classificados, fase e chaveamento conforme configuração.', surface: 'Portal Web · Playoffs', api: 'POST /competitions/{id}/playoffs' },
+          { actors: ['organizer'], title: 'Acompanha o chaveamento', detail: 'Confrontos gerados entram na agenda como jogos regulares.', surface: 'Portal Web · Playoffs' },
+          { actors: ['organizer'], title: 'Encerra a competição', detail: 'Status FINISHED; requisito para encerrar a temporada.', surface: 'Portal Web · Competição' }
+        ]
+      },
+      {
+        id: 'POR-12', area: 'portal', status: 'vigente',
+        title: 'Temporada encerrada (somente leitura)',
+        summary: 'Navegação histórica com ações de escrita ocultas e bloqueio no backend.',
+        roles: ALL_ROLES, apps: ['portal', 'console', 'backend'],
+        outcome: 'Consulentes navegam o histórico sem risco de alterar dados encerrados.',
+        steps: [
+          { actors: ['all'], title: 'Seleciona a temporada encerrada', detail: 'Seletor global lista CLOSED junto de ACTIVE e UPCOMING.', surface: 'Console Web · Portal Web' },
+          { actors: ['system'], title: 'Exibe o aviso de somente leitura', detail: 'Banner e ocultação de ações de criação/mutação.', surface: 'Cliente Flutter' },
+          { actors: ['all'], title: 'Navega pelos dados históricos', detail: 'Competições, filiações, elencos, jogos e classificações.' },
+          { actors: ['system'], title: 'Bloqueia mutações', detail: 'Qualquer escrita é rejeitada com HTTP 409.', surface: 'Backend · SeasonLookup', api: '409 Conflict · SeasonClosedException' }
+        ]
+      },
+
+      // ---------------- CAMPO ----------------
+      {
+        id: 'FLD-01', area: 'field', status: 'vigente',
+        title: 'Pré-jogo e check-in de atletas',
+        summary: 'Conferência presencial do elenco, camisa e presença antes da partida.',
+        roles: ['referee', 'commissioner', 'manager', 'organizer', 'admin'], apps: ['referee', 'backend'],
+        outcome: 'Somente atletas validados entram na escalação oficial da partida.',
+        steps: [
+          { actors: ['referee'], title: 'Seleciona a partida designada', detail: 'Agenda de jogos do árbitro/delegado no Referee App.', surface: 'Referee App' },
+          { actors: ['referee'], title: 'Abre o check-in', detail: 'O jogo transita para PRE_MATCH_CHECKIN.', surface: 'Referee App · Jogo', branch: 'Abertura' },
+          { actors: ['referee'], title: 'Confere cada atleta', detail: 'Foto, documento e número da camisa de jogo.', surface: 'Referee App · Check-in' },
+          { actors: ['referee'], title: 'Marca o status', detail: 'Presente, Ausente, Suspenso ou Lesionado.', surface: 'Referee App · Check-in', api: 'POST /games/{id}/checkins' },
+          { actors: ['referee'], title: 'Inicia a partida', detail: 'Ao iniciar o cronômetro do 1º período o jogo vai para LIVE.', surface: 'Referee App · Jogo' }
+        ]
+      },
+      {
+        id: 'FLD-02', area: 'field', status: 'vigente',
+        title: 'Partida ao vivo (mesa)',
+        summary: 'Cronômetro, lances, pontuação e narrativa em tempo real.',
+        roles: ['referee', 'commissioner', 'manager', 'organizer', 'admin'], apps: ['referee', 'backend', 'firebase', 'public'],
+        outcome: 'O placar oficial é transacional e o torcedor vê a atualização em milissegundos.',
+        steps: [
+          { actors: ['referee'], title: 'Registra o lance', detail: 'Touchdown, falta, ponto extra, field goal, safety ou interceptação.', surface: 'Referee App · Live Tracker', api: 'POST /games/{id}/plays + /score-events' },
+          { actors: ['system'], title: 'Grava a transação ACID', detail: 'O lance e o placar oficial são consolidados no PostgreSQL.' },
+          { actors: ['system'], title: 'Projeta no Firestore', detail: 'Espelho CQRS Light atualiza o jogo e as parciais.', surface: 'Firebase Firestore' },
+          { actors: ['referee'], title: 'Controla o relógio', detail: 'Tempos, quartos, intervalos e pausas.', surface: 'Referee App · Live Tracker' },
+          { actors: ['referee'], title: 'Registra disciplinar', detail: 'Faltas, cartões, advertências e descrição do lance para o feed.' },
+          { actors: ['referee'], title: 'Encerra o tempo regulamentar', detail: 'O jogo transita para IN_REVIEW, aguardando conferência.', surface: 'Referee App · Jogo', branch: 'Fim do jogo' }
+        ]
+      },
+      {
+        id: 'FLD-03', area: 'field', status: 'vigente',
+        title: 'Revisão e auditoria da súmula',
+        summary: 'Modo auditoria do delegado para corrigir lances e placar antes da homologação.',
+        roles: ['commissioner', 'referee', 'organizer', 'admin'], apps: ['referee', 'backend'],
+        outcome: 'A súmula revisada reflete exatamente o ocorrido antes de se tornar imutável.',
+        steps: [
+          { actors: ['commissioner'], title: 'Abre o jogo em revisão', detail: 'Somente partidas IN_REVIEW entram no modo auditoria.', surface: 'Referee App · Revisão' },
+          { actors: ['commissioner'], title: 'Audita os lances', detail: 'Percorre os eventos computados em ordem cronológica.' },
+          { actors: ['commissioner'], title: 'Corrige ou complementa', detail: 'Edita lances, insere eventos manuais e ajusta placar final.' },
+          { actors: ['commissioner'], title: 'Confere a súmula', detail: 'Participantes, pontuadores, penalidades e total.' }
+        ]
+      },
+      {
+        id: 'FLD-04', area: 'field', status: 'vigente',
+        title: 'Homologação e encerramento',
+        summary: 'Assinatura da mesa, fechamento imutável e recálculo de classificação.',
+        roles: ['commissioner', 'referee', 'organizer', 'admin'], apps: ['referee', 'backend', 'firebase', 'public'],
+        outcome: 'O resultado oficial vira histórico imutável e alimenta classificação e app público.',
+        steps: [
+          { actors: ['commissioner'], title: 'Homologa a súmula', detail: 'Confirmação/assinatura digital do delegado.', surface: 'Referee App · Revisão', api: 'POST /games/{id}/finish' },
+          { actors: ['system'], title: 'Fecha o jogo', detail: 'Status FINISHED e súmula imutável.', surface: 'Backend · game' },
+          { actors: ['system'], title: 'Recalcula standings', detail: 'Classificação oficial atualizada pela projeção do motor de cálculo.', surface: 'Backend · standings' },
+          { actors: ['system'], title: 'Projeta no Firestore', detail: 'Nova classificação e resultado consolidado para leitura pública.', surface: 'Firebase Firestore' },
+          { actors: ['fan'], title: 'Vê o resultado consolidado', detail: 'Placar final, tabela e estatísticas no app público.', surface: 'Public App' }
+        ]
+      },
+
+      // ---------------- PÚBLICO ----------------
+      {
+        id: 'PUB-01', area: 'public', status: 'vigente',
+        title: 'Explorar competições e calendário',
+        summary: 'Descoberta de campeonatos, jogos por data/rodada e status da partida.',
+        roles: ALL_ROLES, apps: ['public'],
+        outcome: 'Qualquer pessoa entende o que acontece no campeonato em poucos toques, sem login.',
+        steps: [
+          { actors: ['fan'], title: 'Abre o app', detail: 'Sem autenticação obrigatória.', surface: 'Public App' },
+          { actors: ['fan'], title: 'Lista os campeonatos', detail: 'Cards com modalidade, gênero e temporada.' },
+          { actors: ['fan'], title: 'Abre o calendário', detail: 'Jogos por data, rodada e competição.', surface: 'Public App · Calendário' },
+          { actors: ['fan'], title: 'Lê o card do jogo', detail: 'Status Agendado, Ao Vivo, Em Revisão ou Finalizado; local e horário.' },
+          { actors: ['fan'], title: 'Abre o detalhe', detail: 'Times, placar, campo e classificação do confronto.', surface: 'Public App · Jogo' }
+        ]
+      },
+      {
+        id: 'PUB-02', area: 'public', status: 'vigente',
+        title: 'Match Center ao vivo',
+        summary: 'Placar em tempo real, play-by-play, escalação validada e ficha técnica.',
+        roles: ALL_ROLES, apps: ['public', 'firebase'],
+        outcome: 'O torcedor acompanha a partida em tempo real sem sobrecarregar o banco transacional.',
+        steps: [
+          { actors: ['fan'], title: 'Abre o jogo ao vivo', detail: 'A partir do calendário ou do card destaque.', surface: 'Public App · Match Center' },
+          { actors: ['system'], title: 'Escuta o Firestore', detail: 'Realtime Listener recebe a projeção do backend via Admin SDK.', surface: 'Firebase Firestore', api: 'CQS Light · ADR-002 / ADR-018' },
+          { actors: ['fan'], title: 'Acompanha o placar', detail: 'Pontuação e tempo atualizados em milissegundos.' },
+          { actors: ['fan'], title: 'Lê o play-by-play', detail: 'Linha do tempo com ícones de cada lance.' },
+          { actors: ['fan'], title: 'Confere a escalação', detail: 'Atletas confirmados no check-in da mesa e resumo dos pontuadores.' }
+        ]
+      },
+      {
+        id: 'PUB-03', area: 'public', status: 'vigente',
+        title: 'Classificação, estatísticas e playoffs',
+        summary: 'Tabelas por grupo/conferência, critérios, líderes e chaveamento.',
+        roles: ALL_ROLES, apps: ['public', 'firebase', 'backend'],
+        outcome: 'Torcedor acompanha a corrida pelo título e entende quem se classificou e por quê.',
+        steps: [
+          { actors: ['fan'], title: 'Abre a classificação', detail: 'Tabela da categoria com pontos, V/E/D, saldo e aproveitamento.', surface: 'Public App · Classificação' },
+          { actors: ['fan'], title: 'Alterna grupo ou conferência', detail: 'Visões por grupo, conferência ou classificação geral.' },
+          { actors: ['fan'], title: 'Entende os desempates', detail: 'Critérios oficiais exibidos: H2H, SOS, SOV.' },
+          { actors: ['fan'], title: 'Explora estatísticas', detail: 'Líderes de pontuação, defesa e atletas em destaque.' },
+          { actors: ['fan'], title: 'Navega os playoffs', detail: 'Chaveamento completo com confrontos e resultados.', surface: 'Public App · Playoffs' }
+        ]
+      },
+      {
+        id: 'PUB-04', area: 'public', status: 'vigente',
+        title: 'Período entre temporadas',
+        summary: 'Sem temporada ativa, o app inteiro vira a preparação da próxima, com campeões e grandes números da temporada encerrada.',
+        roles: ALL_ROLES, apps: ['public', 'backend'],
+        outcome: 'O torcedor entende que a temporada terminou, celebra os campeões e acompanha a preparação da próxima sem acessar telas fora de contexto.',
+        steps: [
+          { actors: ['system'], title: 'Detecta que não há temporada ativa', detail: 'Ao abrir ou retomar o app, consulta as temporadas; com pelo menos uma cadastrada e nenhuma ACTIVE, entra no modo entre temporadas.', surface: 'Public App · Gate global', api: 'GET /api/v1/seasons', branch: 'Decisão' },
+          { actors: ['system'], title: 'Substitui todas as telas', detail: 'O gate envolve o MaterialApp: home, competições, jogos, tabela, estatísticas e detalhes ficam cobertos pela preparação.', surface: 'Public App · SeasonGate' },
+          { actors: ['system'], title: 'Exibe os campeões da temporada', detail: 'Resumo da última temporada CLOSED por campeonato: vencedor da final dos playoffs ou líder da classificação.', surface: 'Public App · Preparação', api: 'GET /api/v1/seasons/{id}/summary' },
+          { actors: ['system'], title: 'Exibe os grandes números', detail: 'Competições, equipes, atletas, jogos, pontos, lances e touchdowns consolidados da temporada.', surface: 'Public App · Preparação' },
+          { actors: ['all'], title: 'Acompanha a próxima temporada', detail: 'Mostra a próxima UPCOMING em preparação e permite atualizar por pull-to-refresh ou ao retomar o app.', surface: 'Public App · Preparação' },
+          { actors: ['all'], title: 'Volta ao app normal', detail: 'Quando a próxima temporada é ativada, todas as telas são liberadas automaticamente.', surface: 'Public App', api: 'GET /api/v1/seasons' }
+        ]
+      },
+
+      // ---------------- FANTASY ----------------
+      {
+        id: 'FAN-01', area: 'fantasy', status: 'previsto',
+        title: 'Entrar e criar a franquia',
+        summary: 'Shell de navegação com 5 abas, login Firebase e criação do time com escudo.',
+        roles: ['fan'], apps: ['fantasy', 'firebase'],
+        outcome: 'O usuário tem uma franquia pronta para escalar, negociar e competir em ligas.',
+        steps: [
+          { actors: ['system'], title: 'Splash e checagem de sessão', detail: 'Com sessão vai ao shell; sem sessão vai ao login.', surface: 'Fantasy · Splash' },
+          { actors: ['fan'], title: 'Autentica', detail: 'Login/onboarding Firebase.', surface: 'Fantasy · Login' },
+          { actors: ['fan'], title: 'Cria a franquia', detail: 'Modal com nome do time e escolha do escudo.', surface: 'Fantasy · Modal', branch: 'Primeiro acesso' },
+          { actors: ['system'], title: 'Abre o shell', detail: 'Abas Home, Escalar, Mercado, Ligas e Perfil.', surface: 'Fantasy · Main Shell' }
+        ]
+      },
+      {
+        id: 'FAN-02', area: 'fantasy', status: 'previsto',
+        title: 'Escalar time e operar o mercado',
+        summary: 'Campo tático 5x5, catálogo por posição, compra/venda, capitão e orçamento.',
+        roles: ['fan'], apps: ['fantasy'],
+        outcome: 'A escalação salva respeita o orçamento e maximiza a pontuação esperada da rodada.',
+        steps: [
+          { actors: ['fan'], title: 'Abre o Campo Tático', detail: 'Slots de ataque, defesa e flex com banco de reservas.', surface: 'Fantasy · The Pitch' },
+          { actors: ['fan'], title: 'Toca em um slot vazio', detail: 'O mercado abre filtrado pela posição do slot.', surface: 'Fantasy · Mercado' },
+          { actors: ['fan'], title: 'Compara atletas', detail: 'Preço, média, última pontuação e próximo confronto; filtros por posição, preço e pontos.', surface: 'Fantasy · Mercado', api: 'KicksterFilterSheet' },
+          { actors: ['fan'], title: 'Compra ou vende', detail: 'O orçamento restante é recalculado no rodapé.', surface: 'Fantasy · Atleta' },
+          { actors: ['fan'], title: 'Define o capitão', detail: 'O capitão pontua com multiplicador.', surface: 'Fantasy · Atleta', branch: 'Destaque' },
+          { actors: ['fan'], title: 'Salva a escalação', detail: 'Valida orçamento e slots antes de persistir.', surface: 'Fantasy · The Pitch', api: 'KicksterButton · Salvar Escalação' }
+        ]
+      },
+      {
+        id: 'FAN-03', area: 'fantasy', status: 'previsto',
+        title: 'Ligas e parciais ao vivo',
+        summary: 'Criação/entrada em ligas, ranking e tracker de pontos da rodada.',
+        roles: ['fan'], apps: ['fantasy'],
+        outcome: 'O usuário disputa com amigos e acompanha sua pontuação parcial em tempo real.',
+        steps: [
+          { actors: ['fan'], title: 'Abre Ligas', detail: 'Lista das ligas que participa com badge do tipo (clássica, tiro curto, mata-mata).', surface: 'Fantasy · Ligas' },
+          { actors: ['fan'], title: 'Cria ou entra', detail: 'Criar liga privada ou colar código de convite de 8 a 12 caracteres.', surface: 'Fantasy · Ligas' },
+          { actors: ['fan'], title: 'Consulta o ranking', detail: 'Tabela com posição, escudo, pontos da rodada e total.', surface: 'Fantasy · Liga' },
+          { actors: ['fan'], title: 'Acompanha as parciais', detail: 'Pontuação do time com destaque do capitão e timeline dos lances dos jogadores.', surface: 'Fantasy · Live Tracker' },
+          { actors: ['fan'], title: 'Compartilha o convite', detail: 'Link da liga via WhatsApp e redes sociais.', surface: 'Fantasy · Liga', branch: 'Social' }
+        ]
+      }
+    ];
+
+    // ============================================================
+    // MATRIZ DE PAPÉIS
+    // ============================================================
+    const MATRIX = [
+      {
+        group: 'Acesso & identidade',
+        rows: [
+          { cap: 'Autenticar via Firebase Auth', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'full', commissioner: 'full', fan: 'full', pending: 'full' } },
+          { cap: 'Acessar o Console Web', v: { admin: 'full', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Acessar o Portal Web', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'none', commissioner: 'none', fan: 'none', pending: 'full' } },
+          { cap: 'Acessar o Referee App', v: { admin: 'full', organizer: 'partial', manager: 'partial', referee: 'full', commissioner: 'full', fan: 'none', pending: 'none' } },
+          { cap: 'Acessar o Public App', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'full', commissioner: 'full', fan: 'full', pending: 'full' } },
+          { cap: 'Acessar o Fantasy (previsto)', v: { admin: 'partial', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'full', pending: 'none' } }
+        ]
+      },
+      {
+        group: 'Governança da plataforma',
+        rows: [
+          { cap: 'Aprovar cadastros e vínculos de usuários', v: { admin: 'full', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Gerir usuários, papéis e claims', v: { admin: 'full', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Governar organizações globalmente', v: { admin: 'full', organizer: 'partial', manager: 'partial', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } },
+          { cap: 'Ciclo de vida de temporadas', v: { admin: 'full', organizer: 'read', manager: 'read', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } }
+        ]
+      },
+      {
+        group: 'Operação esportiva',
+        rows: [
+          { cap: 'Abrir e encerrar janelas de filiação', v: { admin: 'full', organizer: 'full', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Solicitar filiação da agremiação', v: { admin: 'full', organizer: 'partial', manager: 'full', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Homologar filiações', v: { admin: 'full', organizer: 'full', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Gerir agremiações e equipes', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } },
+          { cap: 'Gerir atletas e elencos', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } },
+          { cap: 'Criar e configurar competições', v: { admin: 'full', organizer: 'full', manager: 'read', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } },
+          { cap: 'Inscrever equipes em competições', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Homologar inscrições de equipes', v: { admin: 'full', organizer: 'full', manager: 'partial', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } },
+          { cap: 'Tabelar rodadas, jogos e designações', v: { admin: 'full', organizer: 'full', manager: 'read', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } },
+          { cap: 'Gerar classificação e playoffs', v: { admin: 'full', organizer: 'full', manager: 'read', referee: 'read', commissioner: 'read', fan: 'read', pending: 'read' } }
+        ]
+      },
+      {
+        group: 'Partida & súmula',
+        rows: [
+          { cap: 'Realizar check-in de atletas', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'full', commissioner: 'full', fan: 'none', pending: 'none' } },
+          { cap: 'Operar a partida ao vivo (placar/lances)', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'full', commissioner: 'full', fan: 'none', pending: 'none' } },
+          { cap: 'Revisar e auditar a súmula', v: { admin: 'full', organizer: 'partial', manager: 'none', referee: 'full', commissioner: 'full', fan: 'none', pending: 'none' } },
+          { cap: 'Homologar e finalizar a partida', v: { admin: 'full', organizer: 'partial', manager: 'none', referee: 'full', commissioner: 'full', fan: 'none', pending: 'none' } }
+        ]
+      },
+      {
+        group: 'Conteúdo & leitura',
+        rows: [
+          { cap: 'Leitura pública (calendário, placar, classificação)', v: { admin: 'full', organizer: 'full', manager: 'full', referee: 'full', commissioner: 'full', fan: 'full', pending: 'full' } },
+          { cap: 'Escrita direta no Firestore', v: { admin: 'none', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'none', pending: 'none' } }
+        ]
+      },
+      {
+        group: 'Fantasy (previsto)',
+        rows: [
+          { cap: 'Criar franquia, escalar e disputar ligas', v: { admin: 'partial', organizer: 'none', manager: 'none', referee: 'none', commissioner: 'none', fan: 'full', pending: 'none' } }
+        ]
+      }
+    ];
+
+// ============================================================
+// HELPERS
+// ============================================================
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const roleKeys = Object.keys(ROLES);
+const byId = new Map(JOURNEYS.map(j => [j.id, j]));
+const AREA_ORDER = Object.keys(AREAS);
+const TOTAL_STEPS = JOURNEYS.reduce((n, j) => n + j.steps.length, 0);
+const CARD_W = 320;
+const COL_GAP = 130;
+const PAD = 140;
+const GAP_Y = 66;
+
+const board = $('#board');
+const world = $('#world');
+const wires = $('#wires');
+
+const state = {
+  role: 'all',
+  query: '',
+  view: 'board',
+  journeyId: JOURNEYS[0].id,
+  selected: null,
+  playing: false,
+  playIdx: -1,
+  timer: null,
+  positions: new Map(),
+  custom: new Map(),
+  flow: null,
+  trail: { nodes: [], edges: [] },
+  pos: 0
+};
+
+const view = { x: 0, y: 0, z: 1 };
+
+const searchText = new Map(JOURNEYS.map(j => [j.id, [
+  j.id, j.title, j.summary, j.outcome,
+  j.roles.map(r => (ROLES[r] ? ROLES[r].label : '')).join(' '),
+  j.steps.map(s => [s.title, s.detail, s.surface, s.api, s.branch].filter(Boolean).join(' ')).join(' ')
+].join(' ').toLowerCase()]));
+
+function currentJourney() { return byId.get(state.journeyId); }
+function countJourneysForRole(role) { return JOURNEYS.filter(j => j.roles.includes(role)).length; }
+
+function roleChip(key, withLabel = true) {
+  const r = ROLES[key];
+  if (!r) return '';
+  return '<span class="role-chip" style="--rc:' + r.color + '" title="' + esc(r.label) + '"><span class="dot"></span>' + (withLabel ? esc(r.short) : '') + '</span>';
+}
+
+function actorBadge(key) {
+  if (key === 'system') return '<span class="actor-badge actor-system">Sistema</span>';
+  if (key === 'all') return '<span class="actor-badge actor-all">Usuário</span>';
+  const r = ROLES[key];
+  if (!r) return '';
+  return '<span class="actor-badge" style="--ac:' + r.color + '">' + esc(r.short) + '</span>';
+}
+
+// ============================================================
+// PAPÉIS
+// ============================================================
+function renderRoleBar() {
+  const bar = $('#role-bar');
+  bar.innerHTML = '<span class="role-bar-label">Ver como</span>';
+
+  const mk = (key, label, count, color) => {
+    const b = document.createElement('button');
+    b.className = 'role-pill' + (state.role === key ? ' active' : '');
+    b.dataset.role = key;
+    b.style.setProperty('--rc', color);
+    if (key !== 'all') b.title = ROLES[key].desc;
+    b.innerHTML = '<span class="dot"></span>' + esc(label) + ' <span class="count">' + count + '</span>';
+    b.addEventListener('click', () => selectRole(state.role === key && key !== 'all' ? 'all' : key));
+    bar.appendChild(b);
+  };
+
+  mk('all', 'Todos os papéis', JOURNEYS.length, '#38BDF8');
+  roleKeys.forEach(k => mk(k, ROLES[k].label, countJourneysForRole(k), ROLES[k].color));
+}
+
+function selectRole(role) {
+  state.role = role;
+  $$('.role-pill').forEach(b => b.classList.toggle('active', b.dataset.role === role));
+  document.documentElement.style.setProperty('--role-color', role === 'all' ? '#38BDF8' : ROLES[role].color);
+  renderRoleBadge();
+  renderRail();
+  applyRoleToNodes();
+  renderMatrix();
+}
+
+function renderRoleBadge() {
+  const el = $('#role-badge');
+  if (state.role === 'all') {
+    el.innerHTML = '<span class="rb-dot"></span><span>Todos os papéis</span><span class="rb-sep"></span><span class="rb-scope">' + JOURNEYS.length + ' jornadas · ' + TOTAL_STEPS + ' etapas</span>';
+    return;
+  }
+  const r = ROLES[state.role];
+  el.innerHTML = '<span class="rb-dot"></span><span>' + esc(r.label) + '</span><span class="rb-scope">' + esc(r.scope) + '</span><span class="rb-sep"></span><span class="rb-note">' + esc(r.desc) + '</span>';
+}
+
+// ============================================================
+// TRILHA DE JORNADAS
+// ============================================================
+function renderRail() {
+  const list = $('#journey-list');
+  const q = state.query.trim().toLowerCase();
+  list.innerHTML = '';
+  let shown = 0;
+
+  AREA_ORDER.forEach(areaKey => {
+    const area = AREAS[areaKey];
+    const items = JOURNEYS.filter(j => j.area === areaKey && (!q || searchText.get(j.id).includes(q)));
+    if (!items.length) return;
+    shown += items.length;
+
+    const head = document.createElement('div');
+    head.className = 'rail-group';
+    head.innerHTML = '<span>' + area.icon + '</span><span>' + esc(area.label) + '</span><span class="rg-count">' + items.length + '</span>';
+    list.appendChild(head);
+
+    items.forEach(j => {
+      const roleMatch = state.role === 'all' || j.roles.includes(state.role);
+      const btn = document.createElement('button');
+      btn.className = 'rail-item' + (j.id === state.journeyId ? ' active' : '') + (roleMatch ? '' : ' dim');
+      btn.innerHTML =
+        '<span class="ri-top"><span class="ri-code">' + j.id + '</span><span class="ri-dots">' +
+          j.roles.slice(0, 4).map(r => '<span class="rdot" style="background:' + ROLES[r].color + '"></span>').join('') +
+        '</span></span>' +
+        '<span class="ri-title">' + esc(j.title) + '</span>' +
+        '<span class="ri-meta">' + j.steps.length + ' etapas · ' + esc(STATUS[j.status].label) + '</span>';
+      btn.addEventListener('click', () => openJourney(j.id));
+      list.appendChild(btn);
+    });
+  });
+
+  if (!shown) list.innerHTML = '<div class="rail-empty">Nenhuma jornada encontrada.</div>';
+  $('#rail-count').textContent = shown;
+  $('#rail-foot').textContent = shown + ' de ' + JOURNEYS.length + ' jornadas · ' + TOTAL_STEPS + ' etapas mapeadas';
+}
+
+function navigateJourney(dir) {
+  const i = JOURNEYS.findIndex(j => j.id === state.journeyId);
+  const n = (i + dir + JOURNEYS.length) % JOURNEYS.length;
+  openJourney(JOURNEYS[n].id);
+}
+
+function openJourney(id) {
+  if (!byId.has(id)) return;
+  state.journeyId = id;
+  stopPlay();
+  closeInspector();
+  renderRail();
+  renderBoard();
+  fitView();
+}
+
+// ============================================================
+// CABECALHO DA JORNADA
+function renderBoardHead() {
+  const j = currentJourney();
+  if (!j) return;
+  const area = AREAS[j.area];
+  const ca = $('#crumb-area');
+  ca.textContent = area.icon + ' ' + area.label;
+  ca.style.color = area.color;
+  $('#crumb-code').textContent = j.id;
+  $('#crumb-title').textContent = j.title;
+  $('#crumb-status').innerHTML =
+    '<span class="status-pill ' + STATUS[j.status].cls + '">' + STATUS[j.status].label + '</span>' +
+    j.roles.map(r => roleChip(r, true)).join('');
+  document.title = 'Flag Platform · ' + j.id + ' ' + j.title;
+}
+
+// QUADRO: GRAFO, LAYOUT E CONECTORES
+// ============================================================
+
+// Overlay de fluxo: decisões, alternativas e finais que a sequência
+// linear das etapas não expressa (derivados dos detalhes de cada jornada).
+const FLOW_OVERRIDES = {
+  'AUTH-01': {
+    decisions: [4],
+    extraNodes: [{ id: 'end-blocked', title: 'Acesso bloqueado', sub: 'PENDING ou REJECTED', tone: 'bad' }],
+    remove: [[4, 5]],
+    add: [
+      { from: 4, to: 5, label: 'ACTIVE', tone: 'ok' },
+      { from: 4, to: 'end-blocked', label: 'PENDING / REJECTED', tone: 'bad' }
+    ]
+  },
+  'AUTH-04': {
+    decisions: [1],
+    remove: [[1, 2]],
+    add: [
+      { from: 1, to: 2, label: 'Agremiação', tone: 'ok' },
+      { from: 1, to: 2, label: 'Organização', tone: 'ok' }
+    ]
+  },
+  'CON-03': {
+    decisions: [4],
+    extraNodes: [
+      { id: 'end-active', title: 'Conta ativa', sub: 'claims atualizadas', tone: 'ok' },
+      { id: 'end-rejected', title: 'Solicitação rejeitada', sub: 'justificativa registrada', tone: 'bad' }
+    ],
+    add: [
+      { from: 4, to: 'end-active', label: 'Aprovar', tone: 'ok' },
+      { from: 4, to: 'end-rejected', label: 'Rejeitar', tone: 'bad' }
+    ]
+  },
+  'CON-04': {
+    decisions: [2],
+    remove: [[2, 3]],
+    add: [
+      { from: 2, to: 3, label: 'Pronto', tone: 'ok' },
+      { from: 2, to: 0, label: 'Pendências', tone: 'warn', loop: true }
+    ]
+  },
+  'CON-05': {
+    decisions: [2],
+    remove: [[2, 3]],
+    add: [
+      { from: 2, to: 3, label: 'Aprovar', tone: 'ok' },
+      { from: 2, to: 3, label: 'Rejeitar', tone: 'bad' }
+    ]
+  },
+  'POR-03': {
+    decisions: [3],
+    extraNodes: [{ id: 'end-affiliated', title: 'Filiação aprovada', sub: 'agremiação habilitada', tone: 'ok' }],
+    remove: [[3, 4]],
+    add: [
+      { from: 3, to: 4, label: 'Recusado', tone: 'bad' },
+      { from: 3, to: 'end-affiliated', label: 'Aprovada', tone: 'ok' }
+    ]
+  },
+  'POR-04': {
+    decisions: [1],
+    terminalTones: { 2: 'ok', 3: 'bad' },
+    remove: [[1, 2], [2, 3]],
+    add: [
+      { from: 1, to: 2, label: 'Aprovar', tone: 'ok' },
+      { from: 1, to: 3, label: 'Recusar', tone: 'bad' }
+    ]
+  },
+  'POR-08': {
+    decisions: [2],
+    extraNodes: [{ id: 'end-team-rejected', title: 'Equipe rejeitada', sub: 'justificativa enviada', tone: 'bad' }],
+    remove: [[2, 3]],
+    add: [
+      { from: 2, to: 3, label: 'Homologada', tone: 'ok' },
+      { from: 2, to: 'end-team-rejected', label: 'Rejeitada', tone: 'bad' }
+    ]
+  },
+  'POR-10': {
+    decisions: [5],
+    extraNodes: [{ id: 'end-published', title: 'Jogo publicado', sub: 'sem remarcação', tone: 'ok' }],
+    add: [
+      { from: 5, to: 'end-published', label: 'Não precisa', tone: 'ok' },
+      { from: 5, to: 1, label: 'Remarcar', tone: 'warn', loop: true }
+    ]
+  },
+  'FLD-02': {
+    terminalTones: { 5: 'warn' }
+  },
+  'FAN-01': {
+    add: [
+      { from: 0, to: 3, label: 'Sessão ativa', tone: 'ok', skip: true }
+    ]
+  },
+  'PUB-04': {
+    decisions: [0],
+    extraNodes: [{ id: 'end-normal', title: 'App segue normal', sub: 'existe temporada ACTIVE', tone: 'ok' }],
+    remove: [[0, 1]],
+    add: [
+      { from: 0, to: 1, label: 'Sem ACTIVE', tone: 'warn' },
+      { from: 0, to: 'end-normal', label: 'ACTIVE', tone: 'ok' }
+    ]
+  }
+};
+
+const COL_W = CARD_W + 80;
+const ROW_GAP = 70;
+const END_W = 220;
+const EDGE_TONES = { main: '', ok: 'tone-ok', bad: 'tone-bad', warn: 'tone-warn' };
+
+function buildFlow(j) {
+  const ov = FLOW_OVERRIDES[j.id] || {};
+  const nodes = j.steps.map((s, i) => ({ id: i, kind: 'step', step: i }));
+  (ov.extraNodes || []).forEach(n => nodes.push({ id: n.id, kind: 'end', title: n.title, sub: n.sub, tone: n.tone }));
+
+  const edges = [];
+  for (let i = 0; i < j.steps.length - 1; i++) {
+    edges.push({ from: i, to: i + 1, label: '', tone: 'main', loop: false, skip: false });
+  }
+  (ov.remove || []).forEach(pair => {
+    const k = edges.findIndex(e => e.from === pair[0] && e.to === pair[1]);
+    if (k >= 0) edges.splice(k, 1);
+  });
+  (ov.add || []).forEach(e => {
+    edges.push({ from: e.from, to: e.to, label: e.label || '', tone: e.tone || 'main', loop: !!e.loop, skip: !!e.skip });
+  });
+
+  const decisions = new Set(ov.decisions || []);
+  const outCount = new Map();
+  edges.forEach(e => { if (!e.loop && !e.skip) outCount.set(e.from, (outCount.get(e.from) || 0) + 1); });
+  outCount.forEach((count, id) => { if (count > 1) decisions.add(id); });
+
+  return { nodes, edges, decisions, terminalTones: ov.terminalTones || {} };
+}
+
+function computeLayers(flow) {
+  const succ = new Map();
+  const indeg = new Map();
+  flow.nodes.forEach(n => { succ.set(n.id, []); indeg.set(n.id, 0); });
+
+  const seen = new Set();
+  flow.edges.forEach(e => {
+    if (e.loop || e.skip) return;
+    if (!succ.has(e.from) || !succ.has(e.to)) return;
+    const k = String(e.from) + '>' + String(e.to);
+    if (seen.has(k)) return;
+    seen.add(k);
+    succ.get(e.from).push(e.to);
+    indeg.set(e.to, indeg.get(e.to) + 1);
+  });
+
+  const layer = new Map(flow.nodes.map(n => [n.id, 0]));
+  const queue = flow.nodes.filter(n => indeg.get(n.id) === 0).map(n => n.id);
+  while (queue.length) {
+    const id = queue.shift();
+    succ.get(id).forEach(to => {
+      layer.set(to, Math.max(layer.get(to), layer.get(id) + 1));
+      indeg.set(to, indeg.get(to) - 1);
+      if (indeg.get(to) === 0) queue.push(to);
+    });
+  }
+  return layer;
+}
+
+function orderLayers(layers, flow) {
+  const preds = new Map();
+  flow.nodes.forEach(n => preds.set(n.id, []));
+  flow.edges.forEach(e => {
+    if (e.loop || e.skip) return;
+    if (preds.has(e.to)) preds.get(e.to).push(e.from);
+  });
+
+  const indexIn = (l, id) => (layers[l] || []).indexOf(id);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let l = 1; l < layers.length; l++) {
+      if (!layers[l]) continue;
+      const bary = new Map();
+      layers[l].forEach((id, k) => {
+        const ps = (preds.get(id) || []).filter(p => layers[l - 1] && layers[l - 1].includes(p));
+        bary.set(id, ps.length ? ps.reduce((sum, p) => sum + indexIn(l - 1, p), 0) / ps.length : k);
+      });
+      layers[l].sort((a, b) => (bary.get(a) - bary.get(b)) || (indexIn(l, a) - indexIn(l, b)));
+    }
+  }
+}
+
+function renderBoard() {
+  const j = currentJourney();
+  $$('.node', world).forEach(n => n.remove());
+  $$('.edge-label', world).forEach(n => n.remove());
+  wires.innerHTML = '';
+  state.positions.clear();
+  state.flow = j ? buildFlow(j) : null;
+  state.trail = { nodes: [], edges: [] };
+  state.pos = 0;
+  state.selected = null;
+  if (!j) return;
+
+  const flow = state.flow;
+  flow.nodes.forEach(n => {
+    if (n.kind === 'end') {
+      const pill = document.createElement('div');
+      pill.className = 'node end-node tone-' + (n.tone || 'ok');
+      pill.dataset.node = n.id;
+      pill.innerHTML = '<span class="end-dot"></span><span class="end-text"><strong>' + esc(n.title) + '</strong>' +
+        (n.sub ? '<span>' + esc(n.sub) + '</span>' : '') + '</span>';
+      world.appendChild(pill);
+      n.el = pill;
+      return;
+    }
+
+    const i = n.step;
+    const s = j.steps[i];
+    const el = document.createElement('article');
+    const isDecision = flow.decisions.has(i);
+    const tone = flow.terminalTones[i];
+    el.className = 'node' + (isDecision ? ' is-decision' : '') + (tone ? ' is-terminal tone-' + tone : '');
+    el.dataset.idx = String(i);
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Etapa ' + (i + 1) + ': ' + s.title);
+    el.style.setProperty('--area-color', AREAS[j.area].color);
+
+    const actors = s.actors.slice(0, 2).map(actorBadge).join('') +
+      (s.actors.length > 2 ? '<span class="actor-more">+' + (s.actors.length - 2) + '</span>' : '');
+    const tag = (s.branch || isDecision)
+      ? '<span class="branch-tag' + (isDecision ? ' is-decision' : '') + '">' + (isDecision ? '◇ ' : '') + esc(s.branch || 'decisão') + '</span>'
+      : '';
+
+    el.innerHTML =
+      '<div class="node-top">' +
+        '<span class="node-idx">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<div class="node-actors">' + actors + '</div>' +
+        tag +
+      '</div>' +
+      '<h4 class="node-title">' + esc(s.title) + '</h4>' +
+      '<p class="node-detail">' + esc(s.detail) + '</p>' +
+      '<div class="node-tags">' +
+        (s.surface ? '<span class="ntag">' + esc(s.surface) + '</span>' : '') +
+        (s.api ? '<span class="ntag api">' + esc(s.api) + '</span>' : '') +
+      '</div>' +
+      '<div class="node-foot"><span>' + (i + 1) + ' / ' + j.steps.length + '</span>' +
+        (tone ? '<span class="terminal-tag">fim do caminho</span>' : '<span class="node-open">abrir ↗</span>') +
+      '</div>';
+
+    el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        selectNode(i);
+      }
+    });
+
+    world.appendChild(el);
+    n.el = el;
+  });
+
+  layoutNodes();
+  drawWires();
+  applyRoleToNodes();
+  applySearchToNodes();
+  renderBoardHead();
+  applyNodeStates();
+  updatePlayUI();
+}
+
+function layoutNodes() {
+  if (!state.flow) return;
+  const flow = state.flow;
+  const heights = new Map();
+  flow.nodes.forEach(n => heights.set(n.id, n.el.offsetHeight || 140));
+
+  const layer = computeLayers(flow);
+  const layers = [];
+  flow.nodes.forEach(n => {
+    const l = layer.get(n.id) || 0;
+    (layers[l] = layers[l] || []).push(n.id);
+  });
+  orderLayers(layers, flow);
+
+  const maxCols = Math.max(1, ...layers.filter(Boolean).map(l => l.length));
+  const CX = PAD + (maxCols - 1) * COL_W / 2;
+  let y = PAD;
+
+  layers.forEach(ids => {
+    if (!ids) return;
+    const rowH = Math.max(...ids.map(id => heights.get(id)));
+    ids.forEach((id, k) => {
+      const n = flow.nodes.find(x => x.id === id);
+      const w = n.kind === 'end' ? END_W : CARD_W;
+      const slotX = CX + (k - (ids.length - 1) / 2) * COL_W;
+      const custom = typeof id === 'number' ? state.custom.get(state.journeyId + ':' + id) : null;
+      const x = custom ? custom.x : slotX + (CARD_W - w) / 2;
+      const yy = custom ? custom.y : y;
+      n.el.style.left = x + 'px';
+      n.el.style.top = yy + 'px';
+      state.positions.set(id, { x, y: yy, w, h: heights.get(id) });
+    });
+    y += rowH + ROW_GAP;
+  });
+}
+
+function worldSize() {
+  let w = 0;
+  let h = 0;
+  state.positions.forEach(p => {
+    w = Math.max(w, p.x + p.w);
+    h = Math.max(h, p.y + p.h);
+  });
+  return { w: w + PAD, h: h + PAD };
+}
+
+function forwardPath(a, b, spread) {
+  const x1 = a.x + a.w / 2 + spread;
+  const y1 = a.y + a.h;
+  const x2 = b.x + b.w / 2 + spread;
+  const y2 = b.y;
+  const midY = (y1 + y2) / 2;
+  let d;
+  if (Math.abs(x1 - x2) < 1) {
+    d = 'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2;
+  } else {
+    const r = Math.max(4, Math.min(18, Math.abs(x2 - x1) / 2, (y2 - y1) / 2));
+    const dir = x2 > x1 ? 1 : -1;
+    d = 'M ' + x1 + ' ' + y1 +
+        ' L ' + x1 + ' ' + (midY - r) +
+        ' Q ' + x1 + ' ' + midY + ' ' + (x1 + dir * r) + ' ' + midY +
+        ' L ' + (x2 - dir * r) + ' ' + midY +
+        ' Q ' + x2 + ' ' + midY + ' ' + x2 + ' ' + (midY + r) +
+        ' L ' + x2 + ' ' + y2;
+  }
+  return { d, ax: x2, ay: y2, angle: 90, lx: (x1 + x2) / 2, ly: midY };
+}
+
+function loopPath(a, b) {
+  const x1 = a.x + a.w;
+  const y1 = a.y + a.h / 2;
+  const x2 = b.x + b.w;
+  const y2 = b.y + b.h / 2;
+  const bulge = 80 + Math.abs(y2 - y1) * 0.18;
+  const c1x = x1 + bulge;
+  const c1y = y1;
+  const c2x = x2 + bulge;
+  const c2y = y2;
+  const d = 'M ' + x1 + ' ' + y1 + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + x2 + ' ' + y2;
+  const angle = Math.atan2(y2 - c2y, x2 - c2x) * 180 / Math.PI;
+  return { d, ax: x2, ay: y2, angle, lx: Math.max(x1, x2) + bulge * 0.8, ly: (y1 + y2) / 2 };
+}
+
+function arrow(x, y, angle) {
+  const s = 6;
+  return '<polygon points="0,0 ' + (-s) + ',' + (s * 1.5) + ' ' + (-s) + ',' + (-s * 1.5) +
+    '" transform="translate(' + x + ' ' + y + ') rotate(' + angle + ')"></polygon>';
+}
+
+function drawWires() {
+  if (!state.flow) return;
+  const flow = state.flow;
+  const { w, h } = worldSize();
+  const W = Math.round(w);
+  const H = Math.round(h);
+  wires.setAttribute('width', W);
+  wires.setAttribute('height', H);
+  wires.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  $$('.edge-label', world).forEach(n => n.remove());
+
+  const pairCount = new Map();
+  flow.edges.forEach(e => {
+    const k = String(e.from) + '>' + String(e.to);
+    pairCount.set(k, (pairCount.get(k) || 0) + 1);
+  });
+  const pairSeen = new Map();
+
+  let svg = '';
+  const labels = [];
+  flow.edges.forEach((e, idx) => {
+    const a = state.positions.get(e.from);
+    const b = state.positions.get(e.to);
+    if (!a || !b) return;
+    const k = String(e.from) + '>' + String(e.to);
+    const total = pairCount.get(k);
+    const seen = pairSeen.get(k) || 0;
+    pairSeen.set(k, seen + 1);
+    const spread = total > 1 ? (seen - (total - 1) / 2) * 30 : 0;
+
+    const geo = (e.loop || e.skip) ? loopPath(a, b) : forwardPath(a, b, spread);
+    svg += '<g class="edge' + (e.loop || e.skip ? ' edge-loop' : '') + '" data-edge="' + idx + '">' +
+      '<path d="' + geo.d + '"></path>' + arrow(geo.ax, geo.ay, geo.angle) + '</g>';
+
+    if (e.label) {
+      labels.push({
+        x: geo.lx,
+        y: geo.ly + (total > 1 ? (seen - (total - 1) / 2) * 16 : 0),
+        label: e.label,
+        tone: e.tone
+      });
+    }
+  });
+
+  wires.innerHTML = svg;
+  labels.forEach(l => {
+    const chip = document.createElement('div');
+    chip.className = 'edge-label' + (EDGE_TONES[l.tone] ? ' ' + EDGE_TONES[l.tone] : '');
+    chip.textContent = l.label;
+    chip.style.left = l.x + 'px';
+    chip.style.top = l.y + 'px';
+    world.appendChild(chip);
+  });
+
+  applyWireState();
+}
+
+function outgoing(id) {
+  if (!state.flow) return [];
+  const items = [];
+  state.flow.edges.forEach((e, i) => { if (e.from === id) items.push({ e, i }); });
+  return items;
+}
+
+function pathTo(target) {
+  if (!state.flow) return { nodes: [], edges: [] };
+  const start = state.flow.nodes[0].id;
+  const prev = new Map([[start, null]]);
+  const queue = [start];
+  while (queue.length) {
+    const cur = queue.shift();
+    if (cur === target) break;
+    outgoing(cur).forEach(({ e, i }) => {
+      if (!prev.has(e.to)) {
+        prev.set(e.to, { from: cur, edge: i });
+        queue.push(e.to);
+      }
+    });
+  }
+  if (!prev.has(target)) return { nodes: [target], edges: [] };
+
+  const nodes = [target];
+  const edges = [];
+  let cur = target;
+  while (cur !== start) {
+    const p = prev.get(cur);
+    nodes.unshift(p.from);
+    edges.unshift(p.edge);
+    cur = p.from;
+  }
+  return { nodes, edges };
+}
+
+function applyWireState() {
+  const done = new Set(state.trail.edges);
+  const cur = state.trail.nodes.length ? state.trail.nodes[state.pos] : null;
+  const active = new Set(cur != null ? outgoing(cur).map(o => o.i) : []);
+  $$('.edge', wires).forEach(g => {
+    const i = Number(g.dataset.edge);
+    g.classList.toggle('is-done', done.has(i));
+    g.classList.toggle('is-active', active.has(i));
+    g.classList.toggle('is-dim', state.playing && !done.has(i) && !active.has(i));
+  });
+}
+
+function applyNodeStates() {
+  const trail = state.trail.nodes;
+  $$('.node', world).forEach(el => {
+    const id = el.dataset.idx != null ? Number(el.dataset.idx) : el.dataset.node;
+    const k = trail.indexOf(id);
+    el.classList.toggle('is-current', trail.length > 0 && k === state.pos);
+    el.classList.toggle('is-past', state.playing && k > -1 && k < state.pos);
+    el.classList.toggle('is-future', state.playing && k === -1);
+    el.classList.toggle('is-selected', !state.playing && state.selected != null && el.dataset.idx != null && Number(el.dataset.idx) === state.selected);
+  });
+}
+
+function applyRoleToNodes() {
+  const j = currentJourney();
+  if (!j) return;
+  $$('.node', world).forEach(el => {
+    if (el.dataset.idx == null) return;
+    const s = j.steps[Number(el.dataset.idx)];
+    if (!s) return;
+    const match = state.role === 'all' || s.actors.includes(state.role) || s.actors.includes('all');
+    el.classList.toggle('is-role', state.role !== 'all' && match);
+    el.classList.toggle('is-off', state.role !== 'all' && !match);
+  });
+}
+
+function applySearchToNodes() {
+  const j = currentJourney();
+  if (!j) return;
+  const q = state.query.trim().toLowerCase();
+  $$('.node', world).forEach(el => {
+    if (el.dataset.idx == null) return;
+    const s = j.steps[Number(el.dataset.idx)];
+    if (!s) return;
+    const hay = [s.title, s.detail, s.surface, s.api, s.branch].filter(Boolean).join(' ').toLowerCase();
+    el.classList.toggle('is-match', !!q && hay.includes(q));
+  });
+}
+// ============================================================
+// VIEWPORT (pan / zoom)
+// ============================================================
+function applyView() {
+  world.style.transform = 'translate(' + view.x + 'px, ' + view.y + 'px) scale(' + view.z + ')';
+  $('#zoom-label').textContent = Math.round(view.z * 100) + '%';
+  board.style.setProperty('--dot-size', (24 * view.z) + 'px');
+  board.style.setProperty('--dot-x', view.x + 'px');
+  board.style.setProperty('--dot-y', view.y + 'px');
+}
+
+let animTimer = null;
+function animateView() {
+  world.classList.add('is-animating');
+  applyView();
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => world.classList.remove('is-animating'), 420);
+}
+
+function zoomAt(factor, cx, cy) {
+  const nz = clamp(view.z * factor, 0.3, 2.4);
+  const k = nz / view.z;
+  view.x = cx - (cx - view.x) * k;
+  view.y = cy - (cy - view.y) * k;
+  view.z = nz;
+  applyView();
+}
+
+function fitView() {
+  const { w, h } = worldSize();
+  const vw = board.clientWidth;
+  const vh = board.clientHeight;
+  if (!w || !h || !vw || !vh) return;
+  const z = clamp(Math.min((vw - 80) / w, 1.2), 0.3, 2);
+  view.z = z;
+  view.x = (vw - w * z) / 2;
+  view.y = h * z < vh - 40 ? (vh - h * z) / 2 : 44;
+  animateView();
+}
+
+function centerOnNode(i) {
+  const p = state.positions.get(i);
+  if (!p) return;
+  view.x = board.clientWidth / 2 - (p.x + p.w / 2) * view.z;
+  view.y = board.clientHeight / 2 - (p.y + p.h / 2) * view.z;
+  animateView();
+}
+
+function ensureVisible(i) {
+  const p = state.positions.get(i);
+  if (!p) return;
+  const z = view.z;
+  const left = p.x * z + view.x;
+  const top = p.y * z + view.y;
+  const right = (p.x + p.w) * z + view.x;
+  const bottom = (p.y + p.h) * z + view.y;
+  const pad = 24;
+  const inspW = $('#inspector').classList.contains('open') ? Math.min(380, board.clientWidth * 0.55) : 0;
+  let dx = 0;
+  let dy = 0;
+  const maxRight = board.clientWidth - inspW - pad;
+  if (right > maxRight) dx = maxRight - right;
+  if (left + dx < pad) dx = pad - left;
+  if (bottom > board.clientHeight - pad) dy = (board.clientHeight - pad) - bottom;
+  if (top + dy < pad) dy = pad - top;
+  if (dx || dy) {
+    view.x += dx;
+    view.y += dy;
+    animateView();
+  }
+}
+
+// ============================================================
+// ARRASTAR / MOVER
+// ============================================================
+let drag = null;
+
+board.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  e.preventDefault();
+  const nodeEl = e.target.closest('.node');
+  drag = {
+    mode: nodeEl ? 'node' : 'pan',
+    node: nodeEl,
+    startX: e.clientX,
+    startY: e.clientY,
+    viewX: view.x,
+    viewY: view.y,
+    nodeX: nodeEl ? (parseFloat(nodeEl.style.left) || 0) : 0,
+    nodeY: nodeEl ? (parseFloat(nodeEl.style.top) || 0) : 0,
+    moved: false,
+    raf: null,
+    pointerId: e.pointerId
+  };
+  board.setPointerCapture(e.pointerId);
+  if (nodeEl) nodeEl.classList.add('is-grabbing');
+  else board.classList.add('is-panning');
+});
+
+board.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) drag.moved = true;
+  if (!drag.moved) return;
+
+  if (drag.mode === 'pan') {
+    view.x = drag.viewX + dx;
+    view.y = drag.viewY + dy;
+    applyView();
+    return;
+  }
+
+  const i = Number(drag.node.dataset.idx);
+  const nx = drag.nodeX + dx / view.z;
+  const ny = drag.nodeY + dy / view.z;
+  drag.node.style.left = nx + 'px';
+  drag.node.style.top = ny + 'px';
+  state.custom.set(state.journeyId + ':' + i, { x: nx, y: ny });
+  const p = state.positions.get(i);
+  if (p) { p.x = nx; p.y = ny; }
+  if (!drag.raf) {
+    drag.raf = requestAnimationFrame(() => {
+      if (drag) drag.raf = null;
+      drawWires();
+    });
+  }
+});
+
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+  const { mode, node, moved } = drag;
+  if (node) node.classList.remove('is-grabbing');
+  else board.classList.remove('is-panning');
+  drag = null;
+  if (mode === 'node' && !moved) selectNode(Number(node.dataset.idx));
+}
+board.addEventListener('pointerup', endDrag);
+board.addEventListener('pointercancel', endDrag);
+board.addEventListener('dragstart', e => e.preventDefault());
+
+board.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = board.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) {
+    zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - rect.left, e.clientY - rect.top);
+  } else {
+    view.x -= e.deltaX;
+    view.y -= e.deltaY;
+    applyView();
+  }
+}, { passive: false });
+
+// ============================================================
+// SELEÇÃO / INSPECTOR
+// ============================================================
+function selectNode(i) {
+  const j = currentJourney();
+  if (!j || i < 0 || i >= j.steps.length) return;
+  stopPlay();
+  state.selected = i;
+  state.trail = pathTo(i);
+  state.pos = state.trail.nodes.length - 1;
+  openInspector(i);
+  applyNodeStates();
+  applyWireState();
+  ensureVisible(i);
+}
+
+function openInspector(i) {
+  const j = currentJourney();
+  const s = j.steps[i];
+  const el = $('#inspector');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+
+  const meta = [
+    ['Superfície', s.surface],
+    ['API / Evento', s.api],
+    ['Ramo', s.branch]
+  ].filter(([, v]) => v);
+
+  el.innerHTML =
+    '<div class="insp-head">' +
+      '<div class="insp-kicker">' + esc(j.id) + ' · Etapa ' + (i + 1) + ' de ' + j.steps.length + '</div>' +
+      '<h3>' + esc(s.title) + '</h3>' +
+      '<div class="insp-actors">' + s.actors.map(actorBadge).join('') + '</div>' +
+      '<button class="insp-close" id="insp-close" aria-label="Fechar">✕</button>' +
+    '</div>' +
+    '<div class="insp-body">' +
+      '<div class="insp-section"><h4>O que acontece</h4><p>' + esc(s.detail) + '</p></div>' +
+      (meta.length ? '<div class="insp-meta">' + meta.map(([k, v]) =>
+        '<div class="insp-row"><span class="ir-key">' + k + '</span><span class="ir-val">' + esc(v) + '</span></div>').join('') + '</div>' : '') +
+      '<div class="insp-section"><h4>Contexto da jornada</h4><p>' + esc(j.summary) + '</p><p class="insp-outcome">' + esc(j.outcome) + '</p></div>' +
+      '<div class="insp-apps">' + j.apps.map(a => '<span class="app-chip">' + APPS[a].icon + ' ' + esc(APPS[a].label) + '</span>').join('') + '</div>' +
+    '</div>' +
+    '<div class="insp-foot">' +
+      '<button id="insp-prev"' + (i === 0 ? ' disabled' : '') + '>← Anterior</button>' +
+      '<button id="insp-next"' + (i === j.steps.length - 1 ? ' disabled' : '') + '>Próxima →</button>' +
+    '</div>';
+
+  $('#insp-close').addEventListener('click', closeInspector);
+  $('#insp-prev').addEventListener('click', () => selectNode(i - 1));
+  $('#insp-next').addEventListener('click', () => selectNode(i + 1));
+}
+
+function closeInspector() {
+  const el = $('#inspector');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+  state.selected = null;
+  if (!state.playing) {
+    state.trail = { nodes: [], edges: [] };
+    state.pos = 0;
+  }
+  applyNodeStates();
+  applyWireState();
+}
+
+// ============================================================
+// MODO FLUXO (PLAY) COM DECISÕES
+// ============================================================
+function togglePlay() {
+  if (state.playing) stopPlay();
+  else startPlay();
+}
+
+function startPlay(from) {
+  const j = currentJourney();
+  if (!j || !state.flow) return;
+  const startId = from != null ? from : (state.selected != null ? state.selected : state.flow.nodes[0].id);
+  closeInspector();
+  state.playing = true;
+  state.trail = pathTo(startId);
+  state.pos = state.trail.nodes.length - 1;
+  applyNodeStates();
+  applyWireState();
+  updatePlayUI();
+  centerOnNode(startId);
+  schedule();
+}
+
+function schedule() {
+  clearTimeout(state.timer);
+  state.timer = null;
+  if (!state.playing) return;
+  const outs = outgoing(state.trail.nodes[state.pos]);
+  if (outs.length > 1) {
+    updatePlayUI();
+    return;
+  }
+  if (!outs.length) {
+    stopPlay(true);
+    return;
+  }
+  state.timer = setTimeout(() => advance(outs[0].i), 1900);
+}
+
+function advance(edgeIdx) {
+  if (!state.playing) return;
+  const e = state.flow.edges[edgeIdx];
+  if (!e) return;
+  state.trail.nodes.push(e.to);
+  state.trail.edges.push(edgeIdx);
+  state.pos++;
+  applyNodeStates();
+  applyWireState();
+  centerOnNode(e.to);
+  updatePlayUI();
+  schedule();
+}
+
+function back() {
+  if (state.trail.edges.length === 0) return;
+  state.trail.nodes.pop();
+  state.trail.edges.pop();
+  state.pos = Math.max(0, state.pos - 1);
+  applyNodeStates();
+  applyWireState();
+  updatePlayUI();
+  centerOnNode(state.trail.nodes[state.pos]);
+  schedule();
+}
+
+function playKey(key) {
+  if (!state.playing) return;
+  const outs = outgoing(state.trail.nodes[state.pos]);
+  if (key === 'ArrowRight' && outs.length === 1) {
+    advance(outs[0].i);
+  } else if (key === 'ArrowLeft') {
+    back();
+  } else if (/^[1-9]$/.test(key) && outs.length > 1) {
+    const o = outs[Number(key) - 1];
+    if (o) advance(o.i);
+  }
+}
+
+function stopPlay(completed = false) {
+  state.playing = false;
+  clearTimeout(state.timer);
+  state.timer = null;
+  applyNodeStates();
+  applyWireState();
+  updatePlayUI(completed);
+}
+
+function nodeTitle(id) {
+  if (typeof id === 'number') {
+    const j = currentJourney();
+    return j && j.steps[id] ? j.steps[id].title : '';
+  }
+  const n = state.flow && state.flow.nodes.find(x => x.id === id);
+  return n ? n.title : '';
+}
+
+function updatePlayUI(completed = false) {
+  const btn = $('#play-btn');
+  if (btn) {
+    btn.innerHTML = state.playing ? '⏸ Pausar fluxo' : (completed ? '↻ Repetir fluxo' : '▶ Seguir fluxo');
+    btn.classList.toggle('is-playing', state.playing);
+  }
+
+  const cap = $('#play-caption');
+  if (!cap) return;
+  if (!state.playing) {
+    cap.classList.remove('visible');
+    return;
+  }
+
+  const cur = state.trail.nodes[state.pos];
+  const outs = outgoing(cur);
+  const stepLabel = typeof cur === 'number' ? (cur + 1) + '/' + currentJourney().steps.length : 'fim';
+
+  let inner = '<span class="pc-step">' + stepLabel + '</span><strong>' + esc(nodeTitle(cur)) + '</strong>';
+  if (outs.length > 1) {
+    inner += '<span class="pc-choices">' + outs.map((o, k) =>
+      '<button class="pc-choice" data-edge="' + o.i + '">' + (o.e.label || ('Caminho ' + (k + 1))) + '</button>').join('') + '</span>';
+  } else {
+    inner += '<span class="pc-hint">← → navegam · Esc sai</span>';
+  }
+  cap.innerHTML = inner;
+  cap.classList.add('visible');
+  cap.querySelectorAll('.pc-choice').forEach(b => {
+    b.addEventListener('click', () => advance(Number(b.dataset.edge)));
+  });
+}
+// ============================================================
+// MATRIZ
+// ============================================================
+const MATRIX_SYMBOLS = { full: '✅', partial: '⚠️', read: '👁️', none: '❌' };
+const MATRIX_WORDS = { full: 'acesso total', partial: 'acesso parcial', read: 'somente leitura', none: 'bloqueado' };
+
+function renderMatrix() {
+  const table = $('#matrix-table');
+  if (!table) return;
+  table.innerHTML = '';
+
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  headRow.innerHTML = '<th class="matrix-cap" style="text-align:left">Capacidade</th>' +
+    roleKeys.map(k => '<th data-role-col="' + k + '" class="' + (state.role === k ? 'col-active' : '') + '"><span class="mh-role"><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(ROLES[k].short) + '</span></th>').join('');
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  MATRIX.forEach(group => {
+    const gtr = document.createElement('tr');
+    gtr.className = 'matrix-group';
+    gtr.innerHTML = '<td colspan="' + (roleKeys.length + 1) + '">' + esc(group.group) + '</td>';
+    tbody.appendChild(gtr);
+
+    group.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="matrix-cap">' + esc(row.cap) + '</td>' +
+        roleKeys.map(k => {
+          const val = row.v[k] || 'none';
+          const active = state.role === k ? ' col-active' : '';
+          return '<td class="m-' + val + active + '" title="' + esc(ROLES[k].label) + ': ' + MATRIX_WORDS[val] + '">' + MATRIX_SYMBOLS[val] + '</td>';
+        }).join('');
+      tbody.appendChild(tr);
+    });
+  });
+  table.appendChild(tbody);
+}
+
+// ============================================================
+// VISÕES
+// ============================================================
+function switchView(v) {
+  state.view = v;
+  document.body.dataset.view = v;
+  $$('.view-tab').forEach(t => {
+    const active = t.dataset.view === v;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  if (v === 'board') {
+    requestAnimationFrame(() => {
+      layoutNodes();
+      drawWires();
+      applyWireState();
+      fitView();
+    });
+  } else {
+    stopPlay();
+    closeInspector();
+  }
+}
+
+function resetLayout() {
+  state.custom.clear();
+  layoutNodes();
+  drawWires();
+  applyWireState();
+  fitView();
+}
+
+// ============================================================
+// EVENTOS
+// ============================================================
+function bindEvents() {
+  $$('.view-tab').forEach(t => t.addEventListener('click', () => switchView(t.dataset.view)));
+
+  $('#search-input').addEventListener('input', (e) => {
+    state.query = e.target.value;
+    renderRail();
+    applySearchToNodes();
+  });
+
+  $('#prev-journey').addEventListener('click', () => navigateJourney(-1));
+  $('#next-journey').addEventListener('click', () => navigateJourney(1));
+
+  $$('.toolbar [data-act]').forEach(b => b.addEventListener('click', () => {
+    switch (b.dataset.act) {
+      case 'zoom-in': zoomAt(1.18, board.clientWidth / 2, board.clientHeight / 2); break;
+      case 'zoom-out': zoomAt(1 / 1.18, board.clientWidth / 2, board.clientHeight / 2); break;
+      case 'fit': fitView(); break;
+      case 'play': togglePlay(); break;
+      case 'reset': resetLayout(); break;
+    }
+  }));
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
+    if (e.key === '/') {
+      e.preventDefault();
+      $('#search-input').focus();
+    } else if (e.key === 'Escape') {
+      stopPlay();
+      closeInspector();
+    } else if (state.playing) {
+      playKey(e.key);
+    }
+  });
+
+  window.addEventListener('resize', () => applyView());
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderRoleBar();
+renderRoleBadge();
+renderRail();
+renderMatrix();
+bindEvents();
+switchView('board');
+openJourney(JOURNEYS[0].id);
+applyView();
+</script>
+</body>
+</html>
