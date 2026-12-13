@@ -254,7 +254,7 @@ timeline
    - `RosterService` e `CheckInService` operam com `nickname`, `positions` e `jersey_number` exclusivamente em `RosterEntryEntity`.
 3. **Alinhamento nos Clientes:**
    - `flag_admin_web`, `flag_public_app` e `flag_referee_app` atualizados e validados com `flutter analyze` reportando **0 erros e 0 avisos**.
-   - Endpoint ao vivo validado: `GET https://api.america.app.br/api/v1/teams` retorna os times 100% associados ÃƒÂ  sua agremiaÃƒÂ§ÃƒÂ£o (`institutionId` / `institutionName`).
+   - Endpoint ao vivo validado: `GET https://api.flagplay.com.br/api/v1/teams` retorna os times 100% associados ÃƒÂ  sua agremiaÃƒÂ§ÃƒÂ£o (`institutionId` / `institutionName`).
 
 ---
 

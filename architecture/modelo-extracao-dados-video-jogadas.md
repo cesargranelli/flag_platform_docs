@@ -70,13 +70,13 @@ sequenceDiagram
 ## 4. Contrato de Comunicação entre Java e Python
 
 ### 4.1. Disparo de Processamento (Java $\to$ Python)
-`POST https://vision.america.app.br/api/v1/jobs/process-video`
+`POST https://vision.flagplay.com.br/api/v1/jobs/process-video`
 
 ```json
 {
   "gameId": "b18a28f5-303a-4467-96bf-bc5d3f2ea4d1",
   "youtubeUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-  "webhookCallbackUrl": "https://api.america.app.br/api/v1/games/b18a28f5-303a-4467-96bf-bc5d3f2ea4d1/plays/batch-import",
+  "webhookCallbackUrl": "https://api.flagplay.com.br/api/v1/games/b18a28f5-303a-4467-96bf-bc5d3f2ea4d1/plays/batch-import",
   "gameContext": {
     "modality": "FLAG_5X5",
     "homeTeam": {

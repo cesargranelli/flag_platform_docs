@@ -33,7 +33,7 @@ backend, BFFs, infraestrutura e documentação.
 
 ### P0.4 — Identificadores técnicos
 Mantidos: ApplicationIds (`br.com.flagplatform.flag_public_app`, `br.com.flagplatform`), pacotes,
-groupId, projeto Firebase `flag-platform`, domínios `america.app.br`, repositórios GitHub, imagens
+groupId, projeto Firebase `flag-platform`, domínios `flagplay.com.br`, repositórios GitHub, imagens
 de container, schema `platform` e o design system Kickster.
 
 ### P0.5 — Google Play Store

@@ -1060,7 +1060,7 @@ const ROLES = {
         roles: ['admin'], apps: ['console', 'bff', 'backend'],
         outcome: 'O Dono da Plataforma enxerga a saúde da plataforma e navega para qualquer módulo de governança.',
         steps: [
-          { actors: ['admin'], title: 'Abre o Console Web', detail: 'Acesso em console.america.app.br.', surface: 'Console Web' },
+          { actors: ['admin'], title: 'Abre o Console Web', detail: 'Acesso em console.flagplay.com.br.', surface: 'Console Web' },
           { actors: ['system'], title: 'Console BFF valida PLATFORM', detail: 'JWT/claim PLATFORM e whitelist de rotas administrativas.', surface: 'flag_console_bff', api: 'GET /auth/me' },
           { actors: ['admin'], title: 'Lê os KPIs', detail: 'Organizações, aprovações pendentes, usuários e temporadas ativas.', surface: 'Console Web · Dashboard' },
           { actors: ['admin'], title: 'Escolhe um atalho', detail: 'Navega direto para Aprovações, Usuários, Organizações ou Temporadas.', surface: 'Console Web · Dashboard' }
@@ -1132,7 +1132,7 @@ const ROLES = {
         roles: ['organizer', 'admin'], apps: ['portal', 'bff', 'backend'],
         outcome: 'O organizador mantém o quadro de filiados da temporada em um único painel.',
         steps: [
-          { actors: ['organizer'], title: 'Abre Minha Organização', detail: 'Acesso em portal.america.app.br.', surface: 'Portal Web · Organização' },
+          { actors: ['organizer'], title: 'Abre Minha Organização', detail: 'Acesso em portal.flagplay.com.br.', surface: 'Portal Web · Organização' },
           { actors: ['organizer'], title: 'Seleciona a temporada', detail: 'Seletor global no cabeçalho; temporada CLOSED fica em modo somente leitura.', surface: 'Portal Web · Seletor global' },
           { actors: ['organizer'], title: 'Acompanha o cockpit', detail: 'Status da janela (OPEN/CLOSED), prazo de término e pendências.', surface: 'OrganizationDetailScreen' },
           { actors: ['organizer'], title: 'Faz a triagem rápida', detail: 'Aprovar ou recusar solicitações pendentes com modal de justificativa.', surface: 'OrganizationDetailScreen' },

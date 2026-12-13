@@ -9,7 +9,7 @@ no Cloudflare R2.
 ## Contexto verificado (2026-10-03)
 
 - **Bucket de produção:** `america-platform` (`R2_BUCKET` no `.env` da infra).
-- **Domínio público canônico:** `R2_PUBLIC_URL=https://pub.america.app.br` (custom domain sobre o bucket).
+- **Domínio público canônico:** `R2_PUBLIC_URL=https://pub.flagplay.com.br` (custom domain sobre o bucket).
 - **Upload:** `R2StorageClient.upload(byte[], key, contentType)` envia o objeto **sem `Cache-Control`**
   e devolve a **URL absoluta** montada a partir de `R2_PUBLIC_URL` (`{public-url}/{key}`).
 - **Configuração de bucket:** **sem CORS** habilitado, **sem lifecycle/retenção** e **sem política de
@@ -22,12 +22,12 @@ no Cloudflare R2.
   - O `.env.example` da infra ainda usa os aliases legados `CLOUDFLARE_R2_*` e o placeholder
     `https://pub-xxx.r2.dev`.
 
-**Estado desejado:** 100% das imagens resolvidas por `https://pub.america.app.br`, com CORS, cache e
+**Estado desejado:** 100% das imagens resolvidas por `https://pub.flagplay.com.br`, com CORS, cache e
 retenção explícitos, e um contrato de URL único entre backend e os 3 clientes.
 
 ## Ordem de execução
 
-1. **R2-01 — Padronizar 100% em `pub.america.app.br`** (dados + defaults). Detalhada em
+1. **R2-01 — Padronizar 100% em `pub.flagplay.com.br`** (dados + defaults). Detalhada em
    [`issues/01-padronizar-dominio.md`](issues/01-padronizar-dominio.md).
 2. **R2-02 — CORS do bucket** (origens dos apps web).
 3. **R2-03 — `Cache-Control` nos uploads** (política de cache por tipo de asset).
@@ -38,7 +38,7 @@ retenção explícitos, e um contrato de URL único entre backend e os 3 cliente
 
 | ID | Tipo | Título | Critérios de aceitação | Status |
 |----|------|--------|------------------------|--------|
-| **R2-01** | task | Padronizar 100% das imagens em `pub.america.app.br` | Ver [issue detalhada](issues/01-padronizar-dominio.md) | open |
+| **R2-01** | task | Padronizar 100% das imagens em `pub.flagplay.com.br` | Ver [issue detalhada](issues/01-padronizar-dominio.md) | open |
 | **R2-02** | task | Habilitar CORS no bucket `america-platform` | CORS permite apenas as origens dos apps web (admin/public) e métodos `GET`/`HEAD`; assets carregam em canvas/build sem erro; sem wildcard aberto a `*` em produção | open |
 | **R2-03** | task | Definir `Cache-Control` nos uploads | `R2StorageClient.upload()` envia `Cache-Control` por tipo (ex.: `public, max-age=…, immutable` para assets versionados); conteúdo mutável com TTL curto; documentado o porquê por classe de asset | open |
 | **R2-04** | ops | Lifecycle/retenção e LGPD (fotos de atletas) | Regra de lifecycle no bucket (expiração/limpeza de órfãos); fotos de atletas tratadas como dado pessoal (retenção, remoção sob solicitação, sem indexação pública indevida); documentado no contrato de dados | open |
