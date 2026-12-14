@@ -86,3 +86,34 @@ Adotamos a arquitetura de **Hub Central + Colocalização Específica** para bal
 1. **Novas Decisões:** Devem seguir o Gitflow da [ADR-013](../adr/ADR-013-gitflow-documentacao.md) em branch `feature/doc-...` com Pull Request.
 2. **Mudanças de Diretriz:** Aplicar o princípio de documentos vivos da [ADR-014](../adr/ADR-014-atualizacao-diretivas.md), preservando o histórico da decisão anterior.
 3. **Sem Duplicações:** Nunca criar cópias de arquivos entre o hub central e os repositórios individuais. Usar links relativos ou URLs do GitHub.
+
+---
+
+## 5. Padrão de Artefatos: `.md` Escrito + `.html` Interativo
+
+Toda documentação nova segue o par de artefatos:
+
+| Formato | Papel |
+| :--- | :--- |
+| **`.md`** | Documentação escrita: decisões, glossário, inventário, leitura das relações e referências. |
+| **`.html`** | Diagrama interativo autocontido: exploração visual do mesmo assunto (busca, filtros, detalhes, navegação). |
+
+Regras:
+
+1. Os dois arquivos têm o **mesmo nome-base** e vivem na mesma pasta (ex.:
+   [`modelo-logico-dados.md`](modelo-logico-dados.md) e
+   [`modelo-logico-dados.html`](modelo-logico-dados.html)).
+2. O `.html` é **autocontido** (sem dependência de CDN) para funcionar offline e no GitHub Pages.
+3. A pasta raiz da documentação continua sendo **`flag_platform_docs`**.
+
+### Modelo lógico a partir de um ponto central
+
+Os diagramas interativos devem partir de **um ponto inicial central** e irradiar as relações
+a partir dele (ex.: a [Temporada como raiz do domínio](modelo-logico-dados.md)). O leitor
+começa no centro e navega para fora; cada nó abre detalhes e conexões.
+
+### Substituição e remoção
+
+A documentação é viva e **substituível**: quando um assunto for re-documentado no padrão
+novo, o documento antigo correspondente deve ser **deletado**. Não mantemos duas versões do
+mesmo conhecimento.

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flag Play Brasil — Modelo Lógico de Dados</title>
+  <style>
+    :root {
+      --navy: #083879;
+      --bg: #080E1A;
+      --surface: #0F172A;
+      --surface-2: #162238;
+      --card: #111C31;
+      --border: #233554;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --accent: #38BDF8;
+      --gold: #F59E0B;
+      --green: #34D399;
+      --purple: #A78BFA;
+      --orange: #FB923C;
+      --radius: 14px;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(8, 56, 121, 0.38), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.10), transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 26px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      background: rgba(8, 14, 26, 0.9);
+      backdrop-filter: blur(14px);
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy) 0%, #1D4ED8 60%, var(--accent) 100%);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.35);
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      width: 280px;
+      max-width: 60vw;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      transition: border-color 0.2s;
+    }
+
+    .search:focus-within { border-color: var(--accent); }
+
+    .search svg { flex: 0 0 auto; opacity: 0.6; }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search input::placeholder { color: var(--dim); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn:hover { border-color: var(--accent); background: var(--surface-2); }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      padding: 16px 20px 20px;
+    }
+
+    /* ---------- Stage ---------- */
+    .stage {
+      position: relative;
+      min-height: 540px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.6), rgba(8, 14, 26, 0.92) 70%),
+        var(--bg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    #graph { width: 100%; height: 100%; display: block; cursor: grab; }
+    #graph.panning { cursor: grabbing; }
+
+    .edge { stroke: rgba(148, 163, 184, 0.20); stroke-width: 1; transition: stroke 0.2s, opacity 0.2s; }
+    .edge.path { stroke: var(--accent); stroke-width: 2.2; opacity: 0.95; }
+    .edge.dim { opacity: 0.08; }
+
+    .node { cursor: pointer; transition: opacity 0.2s; }
+    .node .halo { fill: transparent; transition: fill 0.2s; }
+    .node circle.dot { stroke-width: 1.6; transition: stroke-width 0.2s, fill-opacity 0.2s; }
+    .node text { font-size: 11px; font-weight: 600; fill: #CBD5E1; text-anchor: middle; pointer-events: none; }
+    .node .table-name { font-size: 9px; font-weight: 500; fill: var(--dim); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .node:hover circle.dot { stroke-width: 3; }
+    .node.selected circle.dot { stroke-width: 3.4; }
+    .node.selected .halo { fill: rgba(56, 189, 248, 0.08); }
+    .node.path circle.dot { stroke-width: 2.6; }
+    .node.dim { opacity: 0.16; }
+    .node.match circle.dot { stroke-width: 3; }
+    .node.hidden { display: none; }
+
+    .legend {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-width: calc(100% - 28px);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.88);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .chip.active { border-color: currentColor; color: var(--text); }
+    .chip.off { opacity: 0.35; }
+
+    .hint {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      font-size: 10.5px;
+      color: var(--dim);
+      background: rgba(8, 14, 26, 0.7);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* ---------- Panel ---------- */
+    .panel {
+      min-height: 0;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(22, 34, 56, 0.55), rgba(15, 23, 42, 0.92));
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .panel::-webkit-scrollbar { width: 8px; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+
+    .trail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-bottom: 14px;
+    }
+
+    .trail button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      cursor: pointer;
+      padding: 1px 3px;
+      border-radius: 5px;
+    }
+
+    .trail button:hover { color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .trail .sep { opacity: 0.5; }
+
+    .domain-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .domain-chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .panel h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.2px; }
+    .panel .table-name {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 7px;
+    }
+
+    .panel .desc {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 13px 0 18px;
+    }
+
+    .panel h3 {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 18px 0 9px;
+    }
+
+    .fields { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+
+    .fields li {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #C7D2E4;
+      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(35, 53, 84, 0.7);
+      border-radius: 7px;
+    }
+
+    .fields li span { color: var(--dim); }
+
+    .connections { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+    .connections button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .connections button:hover { border-color: var(--accent); background: var(--surface-2); }
+
+    .connections .rel {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .connections .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+    .connections .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: minmax(420px, 1fr) auto; }
+      .panel { max-height: 46vh; }
+      .search { width: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">FP</div>
+      <div>
+        <h1>Modelo Lógico de Dados</h1>
+        <p>Flag Play Brasil · tudo interligado a partir da Temporada</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="search" type="search" placeholder="Buscar entidade ou tabela..." autocomplete="off" />
+      </label>
+      <button class="btn" id="reset">Centralizar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <svg id="graph" xmlns="http://www.w3.org/2000/svg">
+        <g id="viewport">
+          <g id="edges"></g>
+          <g id="nodes"></g>
+        </g>
+      </svg>
+      <div class="legend" id="legend"></div>
+      <div class="hint">arraste para mover · clique para explorar · rolagem para zoom</div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </main>
+
+  <script>
+    /* =====================================================================
+       Modelo lógico de dados — extraído do backend (JPA + Liquibase).
+       Ponto inicial central: Temporada (seasons).
+       ===================================================================== */
+
+    const DOMAINS = {
+      raiz:      { label: 'Raiz',       color: '#F59E0B' },
+      cadastros: { label: 'Cadastros',  color: '#38BDF8' },
+      temporada: { label: 'Temporada',  color: '#34D399' },
+      competicao:{ label: 'Competição', color: '#A78BFA' },
+      disputa:   { label: 'Disputa',    color: '#FB923C' }
+    };
+
+    const NODES = [
+      { id: 'season', label: 'Temporada', table: 'seasons', domain: 'raiz',
+        desc: 'Raiz do domínio (ADR-028). Cada temporada isola o ciclo esportivo: cadastros por temporada, campeonatos, elencos e filiações. Encerrada, vira histórico somente leitura.',
+        fields: ['id', 'code', 'name', 'status (UPCOMING/ACTIVE/CLOSED)', 'start_date', 'end_date', 'closed_at'] },
+
+      { id: 'organization', label: 'Organização', table: 'organizations', domain: 'cadastros',
+        desc: 'Entidade máxima de governança (federação, liga). Pode ter hierarquia via parent_id.',
+        fields: ['id', 'parent_id', 'trade_name', 'document', 'organization_type', 'status'] },
+      { id: 'institution', label: 'Agremiação', table: 'institutions', domain: 'cadastros',
+        desc: 'Clube/agremiação filiada a uma organização.',
+        fields: ['id', 'name', 'trade_name', 'document', 'institution_type', 'status'] },
+      { id: 'team', label: 'Equipe', table: 'teams', domain: 'cadastros',
+        desc: 'Equipe de uma agremiação.',
+        fields: ['id', 'institution_id', 'name', 'short_name', 'status'] },
+      { id: 'person', label: 'Pessoa', table: 'persons', domain: 'cadastros',
+        desc: 'Pessoa física: atleta, dirigente ou árbitro.',
+        fields: ['id', 'name', 'cpf', 'gender', 'role', 'status'] },
+      { id: 'user', label: 'Usuário', table: 'users', domain: 'cadastros',
+        desc: 'Conta de acesso (Firebase) vinculada a organização/agremiação.',
+        fields: ['id', 'firebase_uid', 'organization_id', 'institution_id', 'role', 'status'] },
+      { id: 'venue', label: 'Sede / Campo', table: 'venues', domain: 'cadastros',
+        desc: 'Local onde os jogos acontecem, ligado a organização ou agremiação.',
+        fields: ['id', 'name', 'address', 'organization_id', 'institution_id'] },
+
+      { id: 'organization_season', label: 'Organização (temporada)', table: 'organization_seasons', domain: 'temporada',
+        desc: 'Snapshot dos dados cadastrais da organização na temporada. É o registro por temporada que alimenta o auto-preenchimento.',
+        fields: ['id', 'organization_id', 'season', 'logo_url', 'status'] },
+      { id: 'institution_season', label: 'Agremiação (temporada)', table: 'institution_seasons', domain: 'temporada',
+        desc: 'Snapshot dos dados cadastrais da agremiação na temporada.',
+        fields: ['id', 'institution_id', 'season', 'name', 'logo_url', 'status'] },
+      { id: 'team_season', label: 'Equipe (temporada)', table: 'team_seasons', domain: 'temporada',
+        desc: 'Snapshot dos dados cadastrais da equipe na temporada.',
+        fields: ['id', 'team_id', 'institution_id', 'season', 'name', 'short_name', 'status'] },
+      { id: 'affiliation_window', label: 'Janela de filiação', table: 'affiliation_windows', domain: 'temporada',
+        desc: 'Janela aberta pela organização para pedidos de filiação na temporada.',
+        fields: ['id', 'organization_id', 'season', 'start_date', 'end_date', 'status'] },
+      { id: 'institution_affiliation', label: 'Filiação', table: 'institution_affiliations', domain: 'temporada',
+        desc: 'Pedido/registro de filiação da agremiação à organização na temporada.',
+        fields: ['id', 'institution_id', 'organization_id', 'season', 'status', 'reviewed_at'] },
+      { id: 'roster', label: 'Elenco', table: 'rosters', domain: 'temporada',
+        desc: 'Elenco de uma equipe na temporada (e opcionalmente em um campeonato).',
+        fields: ['id', 'team_id', 'competition_id', 'season', 'modality', 'status'] },
+      { id: 'roster_entry', label: 'Atleta no elenco', table: 'roster_entries', domain: 'temporada',
+        desc: 'Atleta inscrito em um elenco, com posições, número e apelido.',
+        fields: ['id', 'roster_id', 'person_id', 'status', 'nickname', 'positions', 'jersey_number'] },
+
+      { id: 'competition', label: 'Campeonato', table: 'competitions', domain: 'competicao',
+        desc: 'Campeonato da temporada: modalidade, gênero, categoria, formato e agrupamento.',
+        fields: ['id', 'organization_id', 'season', 'modality', 'gender', 'age_group', 'name', 'status', 'grouping_type'] },
+      { id: 'conference', label: 'Conferência', table: 'conferences', domain: 'competicao',
+        desc: 'Conferência de um campeonato agrupado.',
+        fields: ['id', 'competition_id', 'name'] },
+      { id: 'division', label: 'Divisão', table: 'divisions', domain: 'competicao',
+        desc: 'Divisão dentro de uma conferência (ou direto no campeonato).',
+        fields: ['id', 'competition_id', 'conference_id', 'name'] },
+      { id: 'competition_team', label: 'Inscrição de equipe', table: 'competition_teams', domain: 'competicao',
+        desc: 'Equipe inscrita no campeonato, com aprovação, grupo e seed.',
+        fields: ['id', 'competition_id', 'team_id', 'status', 'group_name', 'conference_id', 'seed_number'] },
+      { id: 'competition_enrollment_window', label: 'Janela de inscrições', table: 'competition_enrollment_windows', domain: 'competicao',
+        desc: 'Período de inscrição de equipes no campeonato.',
+        fields: ['id', 'competition_id', 'start_date', 'end_date', 'status'] },
+      { id: 'competition_standings_rules', label: 'Regras de classificação', table: 'competition_standings_rules', domain: 'competicao',
+        desc: 'Pontuação e critérios de desempate do campeonato.',
+        fields: ['id', 'competition_id', 'points_per_win', 'points_per_draw', 'tiebreaker_criteria_json'] },
+      { id: 'playoff_configuration', label: 'Configuração de playoffs', table: 'playoff_configuration', domain: 'competicao',
+        desc: 'Fases e vagas da chave de playoffs (ADR-021).',
+        fields: ['id', 'competition_id', 'enabled', 'qualified_per_group', 'phases_json'] },
+
+      { id: 'round', label: 'Rodada', table: 'rounds', domain: 'disputa',
+        desc: 'Rodada regular ou fase de playoffs de um campeonato.',
+        fields: ['id', 'competition_id', 'round_number', 'name', 'type'] },
+      { id: 'game', label: 'Jogo', table: 'games', domain: 'disputa',
+        desc: 'Partida entre duas equipes, com placar e status.',
+        fields: ['id', 'competition_id', 'round_id', 'home_team_id', 'away_team_id', 'venue_id', 'status', 'home_score', 'away_score'] },
+      { id: 'game_participant', label: 'Participante do jogo', table: 'game_participants', domain: 'disputa',
+        desc: 'Pessoa que atua na partida (árbitro, mesa, etc.).',
+        fields: ['id', 'game_id', 'person_id', 'role', 'function'] },
+      { id: 'check_in', label: 'Check-in', table: 'check_ins', domain: 'disputa',
+        desc: 'Check-in do atleta na partida.',
+        fields: ['id', 'game_id', 'team_id', 'person_id', 'status', 'match_number'] },
+      { id: 'play', label: 'Lance', table: 'plays', domain: 'disputa',
+        desc: 'Lance registrado em uma partida (súmula ao vivo).',
+        fields: ['id', 'game_id', 'team_id', 'player_id', 'play_type', 'points_to_add', 'is_touchdown'] },
+      { id: 'standing', label: 'Classificação', table: 'standings', domain: 'disputa',
+        desc: 'Classificação calculada por grupo/conferência.',
+        fields: ['id', 'competition_id', 'team_id', 'group_name', 'position', 'points', 'wins', 'losses'] }
+    ];
+
+    const EDGES = [
+      { from: 'season', to: 'competition', label: 'agrupa' },
+      { from: 'season', to: 'organization_season', label: 'fotografa' },
+      { from: 'season', to: 'institution_season', label: 'fotografa' },
+      { from: 'season', to: 'team_season', label: 'fotografa' },
+      { from: 'season', to: 'affiliation_window', label: 'abre' },
+      { from: 'season', to: 'institution_affiliation', label: 'registra' },
+      { from: 'season', to: 'roster', label: 'escopa' },
+      { from: 'organization', to: 'organization_season', label: '1:N' },
+      { from: 'organization', to: 'affiliation_window', label: '1:N' },
+      { from: 'organization', to: 'user', label: 'vincula' },
+      { from: 'organization', to: 'venue', label: 'possui' },
+      { from: 'institution', to: 'institution_season', label: '1:N' },
+      { from: 'institution', to: 'institution_affiliation', label: '1:N' },
+      { from: 'institution', to: 'team', label: '1:N' },
+      { from: 'institution', to: 'user', label: 'vincula' },
+      { from: 'institution', to: 'venue', label: 'possui' },
+      { from: 'team', to: 'team_season', label: '1:N' },
+      { from: 'team', to: 'roster', label: '1:N' },
+      { from: 'team', to: 'competition_team', label: 'inscreve' },
+      { from: 'team', to: 'game', label: 'joga' },
+      { from: 'team', to: 'standing', label: '1:N' },
+      { from: 'roster', to: 'roster_entry', label: '1:N' },
+      { from: 'person', to: 'roster_entry', label: 'integra' },
+      { from: 'person', to: 'check_in', label: '1:N' },
+      { from: 'person', to: 'game_participant', label: '1:N' },
+      { from: 'competition', to: 'conference', label: '1:N' },
+      { from: 'competition', to: 'division', label: '1:N' },
+      { from: 'competition', to: 'competition_team', label: '1:N' },
+      { from: 'competition', to: 'round', label: '1:N' },
+      { from: 'competition', to: 'game', label: '1:N' },
+      { from: 'competition', to: 'standing', label: '1:N' },
+      { from: 'competition', to: 'playoff_configuration', label: '1:1' },
+      { from: 'competition', to: 'competition_standings_rules', label: '1:1' },
+      { from: 'competition', to: 'competition_enrollment_window', label: '1:N' },
+      { from: 'conference', to: 'division', label: '1:N' },
+      { from: 'conference', to: 'competition_team', label: 'agrupa' },
+      { from: 'division', to: 'competition_team', label: 'agrupa' },
+      { from: 'round', to: 'game', label: '1:N' },
+      { from: 'game', to: 'play', label: '1:N' },
+      { from: 'game', to: 'game_participant', label: '1:N' },
+      { from: 'game', to: 'check_in', label: '1:N' },
+      { from: 'venue', to: 'game', label: 'sedia' }
+    ];
+
+    /* =====================================================================
+       Grafo radial: Temporada no centro, demais entidades por profundidade.
+       ===================================================================== */
+    const ROOT_ID = 'season';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const nodeById = new Map(NODES.map(n => [n.id, n]));
+    const adjacency = new Map(NODES.map(n => [n.id, []]));
+    for (const e of EDGES) {
+      adjacency.get(e.from).push({ id: e.to, edge: e });
+      adjacency.get(e.to).push({ id: e.from, edge: e });
+    }
+
+    // Profundidade a partir da raiz (BFS).
+    const depth = new Map([[ROOT_ID, 0]]);
+    {
+      const queue = [ROOT_ID];
+      while (queue.length) {
+        const current = queue.shift();
+        for (const nb of adjacency.get(current)) {
+          if (!depth.has(nb.id)) {
+            depth.set(nb.id, depth.get(current) + 1);
+            queue.push(nb.id);
+          }
+        }
+      }
+    }
+
+    const DOMAIN_ORDER = ['raiz', 'cadastros', 'temporada', 'competicao', 'disputa'];
+    const RADII = [0, 175, 305, 420, 520];
+
+    // Distribui cada anel por domínio, em setores contíguos.
+    const positions = new Map();
+    for (let d = 0; d < RADII.length; d++) {
+      const ring = NODES.filter(n => depth.get(n.id) === d)
+        .sort((a, b) =>
+          DOMAIN_ORDER.indexOf(a.domain) - DOMAIN_ORDER.indexOf(b.domain) ||
+          a.label.localeCompare(b.label, 'pt-BR'));
+      const radius = RADII[d];
+      ring.forEach((n, i) => {
+        const angle = -Math.PI / 2 + (i + 0.5) * (2 * Math.PI / Math.max(ring.length, 1));
+        positions.set(n.id, {
+          x: Math.cos(angle) * radius,
+          y: Math.sin(angle) * radius
+        });
+      });
+    }
+
+    const degree = id => adjacency.get(id).length;
+    const radiusOf = id => id === ROOT_ID ? 30 : 13 + Math.min(degree(id), 7) * 1.5;
+
+    /* ---------- Viewport (pan/zoom) ---------- */
+    const stage = document.getElementById('stage');
+    const svg = document.getElementById('graph');
+    const viewport = document.getElementById('viewport');
+    const edgesLayer = document.getElementById('edges');
+    const nodesLayer = document.getElementById('nodes');
+
+    const view = { x: 0, y: 0, k: 1 };
+
+    function applyView() {
+      viewport.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+    }
+
+    function centerView() {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      let maxR = 1;
+      for (const p of positions.values()) maxR = Math.max(maxR, Math.hypot(p.x, p.y));
+      const fit = Math.min((w / 2 - 40) / (maxR + 70), (h / 2 - 40) / (maxR + 70));
+      view.k = Math.max(0.6, Math.min(1.1, fit));
+      view.x = w / 2;
+      view.y = h / 2;
+      applyView();
+    }
+
+    /* ---------- Render ---------- */
+    const edgeEls = new Map();
+    const nodeEls = new Map();
+
+    function createSvg(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function render() {
+      edgesLayer.replaceChildren();
+      nodesLayer.replaceChildren();
+
+      for (const e of EDGES) {
+        const line = createSvg('line', { class: 'edge' });
+        edgesLayer.appendChild(line);
+        edgeEls.set(`${e.from}|${e.to}`, line);
+      }
+
+      for (const n of NODES) {
+        const pos = positions.get(n.id);
+        const color = DOMAINS[n.domain].color;
+        const g = createSvg('g', { class: 'node', 'data-id': n.id, transform: `translate(${pos.x} ${pos.y})` });
+
+        g.appendChild(createSvg('circle', { class: 'halo', r: radiusOf(n.id) + 16 }));
+        g.appendChild(createSvg('circle', {
+          class: 'dot',
+          r: radiusOf(n.id),
+          fill: color,
+          'fill-opacity': n.id === ROOT_ID ? 0.32 : 0.16,
+          stroke: color
+        }));
+
+        const label = createSvg('text', { y: radiusOf(n.id) + 16 });
+        label.textContent = n.label;
+        g.appendChild(label);
+
+        const table = createSvg('text', { class: 'table-name', y: radiusOf(n.id) + 29 });
+        table.textContent = n.table;
+        g.appendChild(table);
+
+        g.addEventListener('pointerdown', ev => startNodeDrag(ev, n.id));
+        g.addEventListener('click', ev => { ev.stopPropagation(); selectNode(n.id); });
+
+        nodesLayer.appendChild(g);
+        nodeEls.set(n.id, g);
+      }
+
+      updateEdgeGeometry();
+    }
+
+    function updateEdgeGeometry() {
+      for (const e of EDGES) {
+        const a = positions.get(e.from);
+        const b = positions.get(e.to);
+        const line = edgeEls.get(`${e.from}|${e.to}`);
+        line.setAttribute('x1', a.x);
+        line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x);
+        line.setAttribute('y2', b.y);
+      }
+    }
+
+    /* ---------- Seleção, trilha e destaque ---------- */
+    let selectedId = null;
+
+    function pathFromRoot(targetId) {
+      const prev = new Map([[ROOT_ID, null]]);
+      const queue = [ROOT_ID];
+      while (queue.length) {
+        const current = queue.shift();
+        if (current === targetId) break;
+        for (const nb of adjacency.get(current)) {
+          if (!prev.has(nb.id)) { prev.set(nb.id, current); queue.push(nb.id); }
+        }
+      }
+      if (!prev.has(targetId)) return [];
+      const path = [];
+      let current = targetId;
+      while (current !== null) { path.unshift(current); current = prev.get(current); }
+      return path;
+    }
+
+    function selectNode(id) {
+      selectedId = id;
+      const path = pathFromRoot(id);
+      const pathSet = new Set(path);
+
+      for (const [nodeId, el] of nodeEls) {
+        el.classList.toggle('selected', nodeId === id);
+        el.classList.toggle('path', pathSet.has(nodeId) && nodeId !== id);
+      }
+      for (const e of EDGES) {
+        const line = edgeEls.get(`${e.from}|${e.to}`);
+        const onPath = pathSet.has(e.from) && pathSet.has(e.to) &&
+          Math.abs(path.indexOf(e.from) - path.indexOf(e.to)) === 1;
+        line.classList.toggle('path', onPath);
+      }
+
+      renderPanel(id, path);
+    }
+
+    function renderPanel(id, path) {
+      const n = nodeById.get(id);
+      const domain = DOMAINS[n.domain];
+      const panel = document.getElementById('panel');
+
+      const trail = path.map((pid, i) =>
+        `<button data-id="${pid}">${nodeById.get(pid).label}</button>` +
+        (i < path.length - 1 ? '<span class="sep">→</span>' : '')
+      ).join('');
+
+      const fields = n.fields.map(f => {
+        const [name, ...rest] = f.split(' ');
+        return `<li>${name}${rest.length ? ` <span>${rest.join(' ')}</span>` : ''}</li>`;
+      }).join('');
+
+      const connections = adjacency.get(id)
+        .slice()
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(c => {
+          const other = nodeById.get(c.id);
+          return `<li>
+            <button data-id="${other.id}">
+              <span class="dot" style="background:${DOMAINS[other.domain].color}"></span>
+              <span class="name">${other.label}</span>
+              <span class="rel">${c.edge.label}</span>
+            </button>
+          </li>`;
+        }).join('');
+
+      panel.innerHTML = `
+        <div class="trail">${trail}</div>
+        <div class="domain-chip" style="color:${domain.color}"><i style="background:${domain.color}"></i>${domain.label}</div>
+        <h2>${n.label}</h2>
+        <span class="table-name">${n.table}</span>
+        <p class="desc">${n.desc}</p>
+        <h3>Campos principais</h3>
+        <ul class="fields">${fields}</ul>
+        <h3>Conexões</h3>
+        <ul class="connections">${connections}</ul>
+      `;
+
+      panel.querySelectorAll('button[data-id]').forEach(btn =>
+        btn.addEventListener('click', () => selectNode(btn.dataset.id)));
+    }
+
+    /* ---------- Busca ---------- */
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      for (const [id, el] of nodeEls) {
+        const n = nodeById.get(id);
+        const match = q && (
+          n.label.toLowerCase().includes(q) ||
+          n.table.toLowerCase().includes(q) ||
+          n.id.includes(q)
+        );
+        el.classList.toggle('match', !!match);
+        el.classList.toggle('dim', !!q && !match);
+      }
+      for (const e of EDGES) {
+        const a = nodeById.get(e.from);
+        const b = nodeById.get(e.to);
+        const match = q && (
+          a.label.toLowerCase().includes(q) || a.table.includes(q) ||
+          b.label.toLowerCase().includes(q) || b.table.includes(q)
+        );
+        edgeEls.get(`${e.from}|${e.to}`).classList.toggle('dim', !!q && !match);
+      }
+    });
+
+    /* ---------- Legenda / filtros por domínio ---------- */
+    const hiddenDomains = new Set();
+    const legend = document.getElementById('legend');
+    for (const [key, d] of Object.entries(DOMAINS)) {
+      const chip = document.createElement('span');
+      chip.className = 'chip active';
+      chip.style.color = d.color;
+      chip.innerHTML = `<i style="background:${d.color}"></i>${d.label}`;
+      chip.addEventListener('click', () => {
+        if (hiddenDomains.has(key)) hiddenDomains.delete(key);
+        else hiddenDomains.add(key);
+        chip.classList.toggle('off', hiddenDomains.has(key));
+        chip.classList.toggle('active', !hiddenDomains.has(key));
+        for (const [id, el] of nodeEls) {
+          el.classList.toggle('hidden', hiddenDomains.has(nodeById.get(id).domain));
+        }
+        for (const e of EDGES) {
+          const hidden = hiddenDomains.has(nodeById.get(e.from).domain) ||
+                         hiddenDomains.has(nodeById.get(e.to).domain);
+          edgeEls.get(`${e.from}|${e.to}`).style.display = hidden ? 'none' : '';
+        }
+      });
+      legend.appendChild(chip);
+    }
+
+    /* ---------- Pan / zoom / arraste ---------- */
+    let panning = null;
+    let drag = null;
+
+    svg.addEventListener('pointerdown', ev => {
+      if (ev.target.closest('.node')) return;
+      panning = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y };
+      svg.classList.add('panning');
+      svg.setPointerCapture(ev.pointerId);
+    });
+
+    svg.addEventListener('pointermove', ev => {
+      if (drag) {
+        const rect = stage.getBoundingClientRect();
+        positions.set(drag.id, {
+          x: (ev.clientX - rect.left - view.x) / view.k,
+          y: (ev.clientY - rect.top - view.y) / view.k
+        });
+        nodeEls.get(drag.id).setAttribute('transform',
+          `translate(${positions.get(drag.id).x} ${positions.get(drag.id).y})`);
+        updateEdgeGeometry();
+        return;
+      }
+      if (!panning) return;
+      view.x = panning.vx + (ev.clientX - panning.x);
+      view.y = panning.vy + (ev.clientY - panning.y);
+      applyView();
+    });
+
+    svg.addEventListener('pointerup', () => {
+      drag = null;
+      panning = null;
+      svg.classList.remove('panning');
+    });
+
+    svg.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      const factor = Math.exp(-ev.deltaY * 0.0015);
+      const k = Math.min(2.6, Math.max(0.35, view.k * factor));
+      view.x = mx - (mx - view.x) * (k / view.k);
+      view.y = my - (my - view.y) * (k / view.k);
+      view.k = k;
+      applyView();
+    }, { passive: false });
+
+    function startNodeDrag(ev, id) {
+      ev.stopPropagation();
+      drag = { id };
+      svg.setPointerCapture(ev.pointerId);
+    }
+
+    document.getElementById('reset').addEventListener('click', () => {
+      centerView();
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      hiddenDomains.clear();
+      document.querySelectorAll('.chip').forEach(c => { c.classList.add('active'); c.classList.remove('off'); });
+      for (const el of nodeEls.values()) el.classList.remove('hidden');
+      for (const line of edgeEls.values()) line.style.display = '';
+      selectNode(ROOT_ID);
+    });
+
+    window.addEventListener('resize', centerView);
+
+    /* ---------- Início ---------- */
+    render();
+    centerView();
+    selectNode(ROOT_ID);
+  </script>
+</body>
+</html>
