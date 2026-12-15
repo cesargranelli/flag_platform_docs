@@ -42,6 +42,7 @@ Portal unificado de documentação técnica, decisões de arquitetura e especifi
 | [Visão Geral da Solução](architecture/overview.html) | Apresentação da plataforma, arquitetura de camadas e jornada ponta a ponta. |
 | [Modelo Lógico de Dados](architecture/modelo-logico-dados.html) | Mapa interativo de entidades e relações a partir da Temporada (raiz do domínio), com detalhes por nó. |
 | [Fluxo Lógico — Organizações](architecture/fluxo-organizacoes.html) | Cadastro e relacionamentos das organizações: hierarquia, usuários, filiação, temporada e operação. |
+| [Dependências entre Entidades](architecture/dependencias-entidades.html) | Modelo de dependências do domínio, começando pela Organização: o que ela representa, do que depende e quem depende dela. |
 | [Mapa de Componentes](architecture/components.html) | Catálogo de todos os serviços de backend, clientes web/mobile e infraestrutura. |
 | [Fluxos Lógicos e Sequência](architecture/logical-flows.html) | Diagramas Mermaid de autenticação, check-in, scoring em tempo real e chaveamento. |
 | [Papéis, Permissões e Hierarquia](architecture/roles-and-permissions.html) | Modelo de autorização: `SUPER_ADMIN`, `ORG_ADMIN`, `MANAGER` e `USER`, com matriz de acesso. |
