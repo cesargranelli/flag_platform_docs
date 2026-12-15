@@ -13,7 +13,7 @@ Regra de ouro do produto:
 > temporadas anteriores. Todas as informações devem estar relacionadas na raiz pela temporada.
 
 Hoje a temporada existe apenas em alguns agregados operacionais (`competitions`,
-`institution_affiliations`, `affiliation_windows`, `rosters`). Organizações, agremiações, times,
+`pre_registrations`, `pre_registration_windows` — anteriormente filiações, ver [ADR-029](ADR-029-pre-inscricao-interesse-substitui-filiacao.md) — e `rosters`). Organizações, agremiações, times,
 pessoas, sedes e usuários são globais, e nada garante que uma consulta esteja no contexto da
 temporada.
 
@@ -27,7 +27,7 @@ temporada.
    temporada escolhida pelo usuário (nome, sigla, contatos, cores, escudo, sede, documentos).
    Vínculos, elencos, janelas e configurações de competição **não** são copiados.
 4. **Raiz:** todo agregado operacional tem `season` direta ou herdada por uma raiz com temporada:
-   - `competitions`, `affiliation_windows`, `institution_affiliations`, `rosters` (já têm);
+   - `competitions`, `pre_registration_windows`, `pre_registrations`, `rosters` (já têm);
    - `organization_seasons`, `institution_seasons`, `team_seasons` (novas);
    - derivados herdam da raiz: `roster_entries` ← `rosters`; `rounds`, `games`, `standings`,
      `playoffs` ← `competitions`; `plays`, `check-ins` ← `games`.

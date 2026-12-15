@@ -1,4 +1,7 @@
-# Arquitetura e Workflow: Filiação de Agremiações (Clubes / Universidades) a Organizações
+# [OBSOLETO — Substituído pela ADR-029] Arquitetura e Workflow: Filiação de Agremiações (Clubes / Universidades) a Organizações
+
+> [!WARNING]
+> **Documento obsoleto (2026-12-14).** O fluxo de filiação com aprovação/recusa e as tabelas `institution_affiliations` e `affiliation_windows` foram substituídos pela **Pré-inscrição de Interesse por Temporada (Modalidade × Gênero)** definida na [ADR-029](../adr/ADR-029-pre-inscricao-interesse-substitui-filiacao.md) (`pre_registration_windows`, `pre_registrations`, `pre_registration_items`). Mantido apenas como referência histórica.
 
 Este documento detalha as regras de negócio, modelagem e telas para a **Inscrição e Filiação de Agremiações a Organizações Promotoras (Ligas, Federações e Confederações)** por temporada.
 
