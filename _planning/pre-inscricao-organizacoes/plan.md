@@ -34,6 +34,9 @@ Substituir o módulo de filiações (`affiliation`) e o vínculo estrutural dire
 - `GET /api/v1/institutions/{institutionId}/pre-registrations` — listar pré-inscrições da agremiação
 - `GET /api/v1/organizations/{organizationId}/pre-registrations` — listar interessadas (paginado; `q`, `season`, `modality`, `gender`)
 - `GET /api/v1/organizations/{organizationId}/pre-registrations/summary` — resumo consolidado por `modality × gender` (`season`)
+- `POST /api/v1/organizations/{organizationId}/pre-registration-windows/{season}/regenerate-token` — regenerar token do link público
+- `GET /api/v1/public/pre-registrations/{token}` — consultar janela pública + identidade visual da organização (sem login)
+- `POST /api/v1/public/pre-registrations/{token}` — enviar pré-inscrição aberta via link público (sem login)
 
 ---
 

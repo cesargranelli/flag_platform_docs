@@ -30,7 +30,11 @@ Na operação real do flag football:
    - Sem filiação permanente, usuários com escopo `ORGANIZATION` visualizam agremiações (e respectivos times) que tenham **pré-inscrição registrada** na sua organização **ou** times inscritos em competições da sua organização.
 5. **Migração dos dados existentes (2026):**
    - Changeset Liquibase `029-pre-registrations-replace-affiliations.yaml` (PostgreSQL e Oracle) copia `affiliation_windows` → `pre_registration_windows` e converte `institution_affiliations` (exceto `REJECTED` e `CANCELLED`) → `pre_registrations` (sem itens em `pre_registration_items`, preservando o histórico), removendo em seguida `institution_affiliations` e `affiliation_windows`.
-6. **Escopo de frontends:**
+6. **Link público compartilhável e personalização do Portal (Migration `030`):**
+   - `pre_registration_windows.public_token`: token único e regenerável por janela, permitindo acesso público sem login em `/pre-inscricao/:token` (`GET` e `POST /api/v1/public/pre-registrations/{token}`).
+   - `pre_registrations.institution_id` é opcional para envios via link aberto, armazenando `institution_name`, `institution_type`, `contact_name`, `contact_email` e `contact_phone`.
+   - No `flag_portal_web`, a Home do organizador substitui o card "Minha Organização" pelo card **"Pré-inscrições"**, o header e a Home adotam identidade visual da organização (escudo, nome e cor primária com contraste automático), o menu do usuário oferece acesso direto a **Dados da Organização**, e organizadores aprovados sem organização são redirecionados automaticamente para `/organizations/new` no primeiro login.
+7. **Escopo de frontends:**
    - Aplicado a `flag_portal_web`, `flag_console_web` e `flag_portal_bff`. `flag_admin_web` é legado (ADR-026) e fica fora da mudança.
 
 ## Consequências
