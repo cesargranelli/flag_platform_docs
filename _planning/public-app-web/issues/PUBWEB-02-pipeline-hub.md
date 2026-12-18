@@ -1,7 +1,7 @@
 # PUBWEB-02: Pipeline de build/deploy web no Hub
 
 > **Type:** infra
-> **Status:** claimed
+> **Status:** resolved
 > **Effort:** public-app-web
 > **Repo(s):** flag_public_app, flag_platform_infra
 

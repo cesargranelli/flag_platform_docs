@@ -1,6 +1,6 @@
 # Public App na Web (Firebase Hosting)
 
-> **Status:** em execução (P1, P3 e P4 concluídos localmente; P2 aguarda validação no Hub)
+> **Status:** concluído (web publicado pelo Hub em 2026-12-18)
 > **Prefixo:** `PUBWEB`
 > **Decisões do responsável (sessão de 2026-12-17):**
 > - Alvo: **Flutter Web** do `flag_public_app` publicado no **Firebase Hosting**.
@@ -17,7 +17,7 @@ construída a partir do mesmo código do app Android, com publicação automatiz
 | Fase | Escopo | Status |
 |---|---|---|
 | P1 | Configuração do Firebase Hosting no `flag_public_app` | [PUBWEB-01](issues/PUBWEB-01-hosting-firebase.md) — concluído |
-| P2 | Pipeline de build/deploy web no Hub + dispatch do satélite | [PUBWEB-02](issues/PUBWEB-02-pipeline-hub.md) — implementado, aguardando execução |
+| P2 | Pipeline de build/deploy web no Hub + dispatch do satélite | [PUBWEB-02](issues/PUBWEB-02-pipeline-hub.md) — concluído |
 | P3 | CORS do backend para a origem `https://flagplay.web.app` | [PUBWEB-03](issues/PUBWEB-03-cors-backend.md) — concluído |
 | P4 | Ajustes web do app (manifest/identidade) e validação | [PUBWEB-04](issues/PUBWEB-04-app-ajustes-web.md) — concluído |
 
